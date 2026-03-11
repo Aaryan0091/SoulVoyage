@@ -1,5 +1,7 @@
 import { Compass, Users, Send } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { motion, useInView } from "framer-motion";
+import { useRef } from "react";
 
 const steps = [
   {
@@ -19,30 +21,74 @@ const steps = [
   }
 ];
 
+const cardVariants = {
+  hidden: { opacity: 0, y: 60 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.6,
+      ease: [0.25, 0.4, 0.25, 1],
+    },
+  },
+};
+
 const HowItWorks = () => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, amount: 0.2 });
+
   return (
     <section id="how-it-works" className="py-20 bg-secondary/30">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-4xl md:text-5xl font-bold text-center mb-4">
+        <motion.h2
+          className="text-4xl md:text-5xl font-bold text-center mb-4"
+          initial={{ opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+          transition={{ duration: 0.6 }}
+        >
           Adventure Awaits in 3 Simple Steps
-        </h2>
-        <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
+        </motion.h2>
+        <motion.p
+          className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto"
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+          transition={{ duration: 0.6, delay: 0.1 }}
+        >
           Getting started with soulVoyage is easy
-        </p>
+        </motion.p>
 
-        <div className="grid md:grid-cols-3 gap-8 mt-12">
+        <div ref={ref} className="grid md:grid-cols-3 gap-8 mt-12">
           {steps.map((step, index) => (
-            <Card key={index} className="border-2 hover:border-primary transition-all hover:shadow-lg">
-              <CardContent className="pt-8 text-center">
-                <div className="w-16 h-16 mx-auto mb-6 bg-primary/10 rounded-full flex items-center justify-center">
-                  <step.icon className="w-8 h-8 text-primary" />
-                </div>
-                <h3 className="text-2xl font-semibold mb-4">{step.title}</h3>
-                <p className="text-muted-foreground leading-relaxed">
-                  {step.description}
-                </p>
-              </CardContent>
-            </Card>
+            <motion.div
+              key={index}
+              variants={cardVariants}
+              initial="hidden"
+              animate={isInView ? "visible" : "hidden"}
+              transition={{ delay: index * 0.15 }}
+              whileHover={{
+                y: -12,
+                transition: { duration: 0.3, ease: "easeOut" },
+              }}
+            >
+              <Card className="h-full border-2 hover:border-primary transition-all hover:shadow-xl cursor-pointer">
+                <CardContent className="pt-8 text-center">
+                  <motion.div
+                    className="w-16 h-16 mx-auto mb-6 bg-primary/10 rounded-full flex items-center justify-center"
+                    whileHover={{
+                      scale: 1.15,
+                      rotate: [0, -10, 10, -10, 0],
+                      transition: { duration: 0.5 },
+                    }}
+                  >
+                    <step.icon className="w-8 h-8 text-primary" />
+                  </motion.div>
+                  <h3 className="text-2xl font-semibold mb-4">{step.title}</h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    {step.description}
+                  </p>
+                </CardContent>
+              </Card>
+            </motion.div>
           ))}
         </div>
       </div>
