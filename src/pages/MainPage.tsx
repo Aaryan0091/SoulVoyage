@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -144,6 +144,16 @@ const MainPage = () => {
   const { toast } = useToast();
   const { currentProfile, user } = useAuth();
   const { theme } = useTheme();
+
+  const stars = useMemo(() => {
+    return [...Array(120)].map(() => ({
+      width: Math.random() * 2 + 1,
+      height: Math.random() * 2 + 1,
+      left: Math.random() * 100,
+      top: Math.random() * 100,
+      duration: Math.random() * 3 + 2,
+    }));
+  }, []);
   const [message, setMessage] = useState("");
   const [selectedServer, setSelectedServer] = useState<string | null>(null);
   const [selectedChannel, setSelectedChannel] = useState<string | null>(null);
@@ -3125,11 +3135,11 @@ const MainPage = () => {
     }, [tripId, tripDetails]);
 
     return (
-      <div className="bg-gradient-to-r from-teal-100 via-cyan-100 to-blue-100 dark:from-teal-900/50 dark:via-cyan-900/50 dark:to-blue-900/50 rounded-2xl p-6 border border-teal-300/50 dark:border-teal-700/50 shadow-lg">
+      <div className="bg-gradient-to-r from-teal-100 via-emerald-100 to-teal-50 dark:from-teal-900/50 dark:via-emerald-900/50 dark:to-teal-900/50 rounded-2xl p-6 border border-teal-300/50 dark:border-teal-700/50 shadow-lg">
         <div className="space-y-5">
           {/* Header */}
           <div className="flex items-center gap-3">
-            <div className="h-14 w-14 rounded-full bg-gradient-to-br from-teal-400 to-cyan-500 flex items-center justify-center shadow-md">
+            <div className="h-14 w-14 rounded-full bg-gradient-to-br from-teal-400 to-emerald-500 flex items-center justify-center shadow-md">
               <span className="text-2xl">✈️</span>
             </div>
             <div>
@@ -3140,7 +3150,7 @@ const MainPage = () => {
 
           {/* Destination */}
           <div className="pl-16">
-            <p className="text-3xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 dark:from-teal-400 dark:to-cyan-400 bg-clip-text text-transparent">{destination}</p>
+            <p className="text-3xl font-bold bg-gradient-to-r from-teal-600 to-emerald-600 dark:from-teal-400 dark:to-emerald-400 bg-clip-text text-transparent">{destination}</p>
           </div>
 
           {/* Trip Details */}
@@ -3170,7 +3180,7 @@ const MainPage = () => {
           <div className="flex justify-center">
             <Button
               onClick={(e) => { e.stopPropagation(); handleJoinTrip(tripId); }}
-              className="bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white px-8 py-6 text-lg rounded-xl font-semibold shadow-md hover:shadow-lg transition-all duration-200 hover:scale-105"
+              className="bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-white px-8 py-6 text-lg rounded-xl font-semibold shadow-md hover:shadow-lg transition-all duration-200 hover:scale-105"
             >
               <span className="mr-2">✈️</span>
               Join Trip
@@ -3182,9 +3192,42 @@ const MainPage = () => {
   });
 
   return (
-    <div className="flex h-screen">
+    <div className="flex h-screen bg-background relative overflow-hidden">
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+        <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-teal-500/20 rounded-full blur-[120px] mix-blend-screen" />
+        <div className="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] bg-emerald-500/20 rounded-full blur-[150px] mix-blend-screen" />
+      </div>
+
+      {/* Starry background effect - only in dark mode */}
+      {theme === "dark" && (
+        <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+          {stars.map((star, i) => (
+            <div
+              key={i}
+              className="absolute rounded-full bg-white opacity-40 shadow-[0_0_8px_rgba(255,255,255,0.8)]"
+              style={{
+                width: star.width + 'px',
+                height: star.height + 'px',
+                left: star.left + '%',
+                top: star.top + '%',
+                animation: `twinkle ${star.duration}s infinite`,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Styles for twinkling effect */}
+      <style>{`
+        @keyframes twinkle {
+          0%, 100% { opacity: 0.2; transform: scale(0.8); }
+          50% { opacity: 1; transform: scale(1.2); }
+        }
+      `}</style>
+
       {/* Server Sidebar */}
-      <div className="w-[72px] bg-card/50 border-r border-border flex flex-col items-center py-3 gap-2">
+      <div className="w-[72px] bg-white/5 dark:bg-black/20 backdrop-blur-xl border-r border-white/10 dark:border-white/5 flex flex-col items-center py-3 gap-2 z-10">
         {/* Direct Messages Icon */}
         <div className="relative flex items-center justify-center">
           <Button
@@ -3278,7 +3321,7 @@ const MainPage = () => {
 
       {/* Server Join Requests Section - Only visible to server owners */}
       {serverJoinRequests.length > 0 && (
-        <div className="w-60 bg-card/50 backdrop-blur-sm border-r border-border border-t">
+        <div className="w-60 bg-white/5 dark:bg-black/20 backdrop-blur-xl border-r border-t border-white/10 dark:border-white/5 z-10">
           <div className="p-2">
             <Button
               variant="ghost"
@@ -3345,9 +3388,9 @@ const MainPage = () => {
       )}
 
       {/* Direct Messages / Channels Sidebar */}
-      <div className="w-60 bg-card/50 backdrop-blur-sm border-r border-border flex flex-col">
+      <div className="w-60 bg-white/5 dark:bg-black/20 backdrop-blur-xl border-r border-white/10 dark:border-white/5 flex flex-col z-10">
         {/* Sidebar Header */}
-        <div data-tour="server-header" className="h-14 px-4 border-b border-border flex items-center justify-between gap-2">
+        <div data-tour="server-header" className="h-14 px-4 border-b border-white/10 dark:border-white/5 flex items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">
             {showDirectMessages ? "Direct Messages" : currentServer?.name}
           </h2>
@@ -3461,7 +3504,7 @@ const MainPage = () => {
                     >
                       <div className="relative">
                         <Avatar className="h-8 w-8">
-                          <AvatarFallback className="bg-gradient-to-br from-purple-500 to-pink-500 text-white text-xs font-bold">
+                          <AvatarFallback className="bg-gradient-to-br from-teal-500 to-emerald-500 text-white text-xs font-bold">
                             S
                           </AvatarFallback>
                         </Avatar>
@@ -3568,7 +3611,7 @@ const MainPage = () => {
                   {currentServer?.categories?.filter(c => c.isHidden && c.tripId && canUserSeeCategory(c)).map((category) => (
                     <div key={category.id} className="space-y-1">
                       <div className="flex items-center justify-between px-2 py-1">
-                        <span className="text-xs font-semibold text-blue-600">{category.name}</span>
+                        <span className="text-xs font-semibold text-emerald-600">{category.name}</span>
                         {canUserCreateChannelInCategory(category) && (
                           <Button
                             variant="ghost"
@@ -3588,9 +3631,9 @@ const MainPage = () => {
                           key={channel.id}
                           variant="ghost"
                           onClick={() => handleChannelClick(channel.id)}
-                          className={`w-full justify-start gap-3 ml-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50/50 ${
+                          className={`w-full justify-start gap-3 ml-2 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50/50 ${
                             selectedChannel === channel.id
-                              ? "bg-blue-50 hover:bg-blue-50"
+                              ? "bg-emerald-50 hover:bg-emerald-50"
                               : ""
                           }`}
                         >
@@ -3629,9 +3672,9 @@ const MainPage = () => {
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col z-10 bg-transparent">
         {/* Top Bar */}
-        <div className="h-14 border-b border-border flex items-center justify-between px-4 bg-card/30 backdrop-blur-sm">
+        <div className="h-14 border-b border-white/10 dark:border-white/5 flex items-center justify-between px-4 bg-white/5 dark:bg-black/20 backdrop-blur-xl">
           <h3 className="text-lg font-semibold">
             {showDirectMessages ? (
               selectedFriend ? selectedFriend.name : "Direct Messages"
@@ -3829,18 +3872,18 @@ const MainPage = () => {
                         }`}
                         style={msg.replyTo ? {
                           backgroundColor: isCurrentUser ? '#a8f5e9' : '#fb923c',
-                          borderLeftColor: isCurrentUser ? '#1e40af' : '#f97316'
+                          borderLeftColor: isCurrentUser ? '#047857' : '#f97316'
                         } : {}}>
                           <p className={`text-xs font-medium mb-2 ${
                             isCurrentUser
-                              ? "text-blue-900"
+                              ? "text-emerald-900"
                               : "text-black"
                           }`}>
                             Replying to {msg.replyTo.senderName}
                           </p>
                           <p className={`text-sm leading-relaxed ${
                             isCurrentUser
-                              ? "text-blue-800"
+                              ? "text-emerald-800"
                               : "text-black"
                           }`}>
                             {msg.replyTo.content}
@@ -3920,7 +3963,7 @@ const MainPage = () => {
 
                               {/* Check if this is a trip planning channel message and format it */}
                               {!msg.content.startsWith("TRIP_ANNOUNCEMENT|") && msg.content.includes("## 🌟") && msg.content.includes("**Destination:**") ? (
-                                <div className="bg-gradient-to-br from-teal-50 to-blue-50 dark:from-teal-950/20 dark:to-blue-950/20 rounded-lg p-4 border border-teal-200 dark:border-teal-800">
+                                <div className="bg-gradient-to-br from-teal-50 to-emerald-50 dark:from-teal-950/20 dark:to-emerald-950/20 rounded-lg p-4 border border-teal-200 dark:border-teal-800">
                                   <div className="space-y-3">
                                     <h3 className="text-lg font-bold text-teal-700 dark:text-teal-300 text-center">
                                       🌟 New Trip Created! 🌟

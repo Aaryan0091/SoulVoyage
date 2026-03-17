@@ -7,7 +7,7 @@ import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/context/AuthContext";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import Index from "./pages/Index";
+import LandingPage from "./pages/LandingPage";
 import LoginAuth from "./pages/LoginAuth";
 import SignupAuth from "./pages/SignupAuth";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -25,7 +25,7 @@ const queryClient = new QueryClient();
 
 const router = createBrowserRouter(
   [
-    { path: "/", element: <Index /> },
+    { path: "/", element: <LandingPage /> },
     { path: "/login-auth", element: <LoginAuth /> },
     { path: "/signup-auth", element: <SignupAuth /> },
     { path: "/forgot-password", element: <ForgotPassword /> },

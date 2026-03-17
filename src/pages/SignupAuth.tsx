@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "next-themes";
+import { motion } from "framer-motion";
 import {
   createUserWithEmailAndPassword,
   signInWithPopup,
@@ -289,14 +290,20 @@ const SignupAuth = () => {
 
 
   return (
-    <div className={`h-screen w-screen flex items-center justify-center p-4 relative overflow-hidden ${theme === "dark" ? "bg-gradient-to-br from-slate-950 to-slate-900" : "bg-gradient-to-br from-slate-50 to-slate-100"}`}>
+    <div className="h-screen w-screen flex items-center justify-center p-4 relative overflow-hidden bg-background">
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-teal-500/20 rounded-full blur-[120px] mix-blend-screen" />
+        <div className="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] bg-emerald-500/20 rounded-full blur-[150px] mix-blend-screen" />
+      </div>
+
       {/* Starry background effect - only in dark mode */}
       {theme === "dark" && (
-        <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
           {stars.map((star, i) => (
             <div
               key={i}
-              className="absolute rounded-full bg-white opacity-30"
+              className="absolute rounded-full bg-white opacity-40 shadow-[0_0_8px_rgba(255,255,255,0.8)]"
               style={{
                 width: star.width + 'px',
                 height: star.height + 'px',
@@ -310,8 +317,13 @@ const SignupAuth = () => {
       )}
 
       {/* Content */}
-      <div className="relative z-10 w-full max-w-sm md:max-w-md lg:max-w-lg">
-        <div className={`w-full space-y-2 md:space-y-3 lg:space-y-4 rounded-lg p-3 md:p-5 lg:p-8 shadow-lg relative backdrop-blur-sm ${theme === "dark" ? "bg-slate-900/50 border border-slate-700" : "bg-white/80 border border-slate-200"}`}>
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5 }}
+        className="relative z-10 w-full max-w-sm md:max-w-md lg:max-w-lg"
+      >
+        <div className="w-full space-y-2 md:space-y-3 lg:space-y-4 rounded-[2rem] p-6 md:p-8 lg:p-10 shadow-2xl relative bg-white/5 dark:bg-black/20 backdrop-blur-2xl border border-white/20 dark:border-white/10">
           {/* Back to Home Button */}
           <button
             onClick={() => navigate("/")}
@@ -331,13 +343,24 @@ const SignupAuth = () => {
           </button>
 
           {/* Header */}
-          <div className="text-center space-y-1 md:space-y-2">
+          <motion.div 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.1 }}
+            className="text-center space-y-1 md:space-y-2"
+          >
             <h1 className="text-xl md:text-2xl lg:text-3xl font-bold">SoulVoyage</h1>
             <p className="text-muted-foreground text-xs md:text-sm lg:text-base">Create your account</p>
-          </div>
+          </motion.div>
 
           {/* Email/Password Form */}
-          <form onSubmit={handleEmailSignUp} className="space-y-2 md:space-y-2.5 lg:space-y-3">
+          <motion.form 
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.2 }}
+            onSubmit={handleEmailSignUp} 
+            className="space-y-2 md:space-y-2.5 lg:space-y-3"
+          >
             {/* First Name */}
             <div className="space-y-1 md:space-y-1.5 lg:space-y-2">
               <Label htmlFor="first-name" className="text-xs md:text-sm lg:text-base">
@@ -471,27 +494,43 @@ const SignupAuth = () => {
             >
               {loading ? "Creating..." : password && getPasswordStrength(password) < 4 ? "Password too weak" : "Sign Up with Email"}
             </Button>
-          </form>
+          </motion.form>
 
-          <div className="relative my-3 md:my-4 lg:my-5">
-            <Separator />
-            <span className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 px-2 text-xs text-muted-foreground">
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.4, delay: 0.3 }}
+            className="relative my-3 md:my-4 lg:my-5"
+          >
+            <Separator className="bg-white/10" />
+            <span className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 px-2 text-xs text-muted-foreground bg-white/5 dark:bg-black/20 backdrop-blur-xl rounded-full">
               OR
             </span>
-          </div>
+          </motion.div>
 
-          <Button
-            onClick={handleGoogleSignUp}
-            variant="outline"
-            className="w-full gap-2 h-8 md:h-9 lg:h-10 text-xs md:text-sm lg:text-base"
-            disabled={loading}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.4 }}
           >
-            <Chrome className="h-3 md:h-4 lg:h-5 w-3 md:w-4 lg:w-5" />
-            {loading ? "Processing..." : "Sign Up with Google"}
-          </Button>
+            <Button
+              onClick={handleGoogleSignUp}
+              variant="outline"
+              className="w-full gap-2 h-8 md:h-9 lg:h-10 text-xs md:text-sm lg:text-base border-white/20 hover:bg-white/10"
+              disabled={loading}
+            >
+              <Chrome className="h-3 md:h-4 lg:h-5 w-3 md:w-4 lg:w-5" />
+              {loading ? "Processing..." : "Sign Up with Google"}
+            </Button>
+          </motion.div>
 
           {/* Sign In Link */}
-          <div className="text-center text-xs md:text-sm lg:text-base">
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.4, delay: 0.5 }}
+            className="text-center text-xs md:text-sm lg:text-base mt-6"
+          >
             <p className="text-muted-foreground text-xs">
               Already have an account?{" "}
               <button
@@ -502,15 +541,15 @@ const SignupAuth = () => {
                 Sign in
               </button>
             </p>
-          </div>
+          </motion.div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Styles for twinkling effect */}
       <style>{`
         @keyframes twinkle {
-          0%, 100% { opacity: 0.3; }
-          50% { opacity: 1; }
+          0%, 100% { opacity: 0.2; transform: scale(0.8); }
+          50% { opacity: 1; transform: scale(1.2); }
         }
         body {
           overflow: hidden;

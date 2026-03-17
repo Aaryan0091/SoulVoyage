@@ -1,7 +1,8 @@
 import { useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useTheme } from "next-themes";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ProfileMenu } from "@/components/ProfileMenu";
 import { OnboardingTour } from "@/components/OnboardingTour";
@@ -27,6 +28,18 @@ const Explore = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { currentProfile } = useAuth();
+  const { theme } = useTheme();
+
+  const stars = useMemo(() => {
+    return [...Array(120)].map(() => ({
+      width: Math.random() * 2 + 1,
+      height: Math.random() * 2 + 1,
+      left: Math.random() * 100,
+      top: Math.random() * 100,
+      duration: Math.random() * 3 + 2,
+    }));
+  }, []);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedServerId, setExpandedServerId] = useState<string | null>(null);
   const [servers, setServers] = useState<Server[]>([]);
@@ -212,9 +225,42 @@ const Explore = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex flex-col h-screen bg-background relative overflow-hidden">
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+        <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-teal-500/20 rounded-full blur-[120px] mix-blend-screen" />
+        <div className="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] bg-emerald-500/20 rounded-full blur-[150px] mix-blend-screen" />
+      </div>
+
+      {/* Starry background effect - only in dark mode */}
+      {theme === "dark" && (
+        <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+          {stars.map((star, i) => (
+            <div
+              key={i}
+              className="absolute rounded-full bg-white opacity-40 shadow-[0_0_8px_rgba(255,255,255,0.8)]"
+              style={{
+                width: star.width + 'px',
+                height: star.height + 'px',
+                left: star.left + '%',
+                top: star.top + '%',
+                animation: `twinkle ${star.duration}s infinite`,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Styles for twinkling effect */}
+      <style>{`
+        @keyframes twinkle {
+          0%, 100% { opacity: 0.2; transform: scale(0.8); }
+          50% { opacity: 1; transform: scale(1.2); }
+        }
+      `}</style>
+
       {/* Top Bar */}
-      <div className="h-14 border-b border-border flex items-center justify-between px-4 bg-card/30 backdrop-blur-sm">
+      <div className="h-14 border-b border-white/10 dark:border-white/5 flex items-center justify-between px-4 bg-white/5 dark:bg-black/20 backdrop-blur-xl relative z-10">
         <div className="flex items-center gap-3">
           <Button
             variant="ghost"
@@ -236,7 +282,7 @@ const Explore = () => {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 overflow-y-auto p-8">
+      <div className="flex-1 overflow-y-auto p-8 relative z-10">
         <div className="max-w-6xl mx-auto">
           <div className="text-center py-8">
             <h2 className="text-3xl font-bold mb-2">Discover Servers</h2>

@@ -36,7 +36,7 @@ export class MapService {
         bounceAtZoomLimits: true,
       });
       
-      WE.tileLayer('http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png')
+      WE.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png')
         .addTo(this.earth);
       this.earth.setView([20, 0], 2);
       

@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, UserPlus, Check, X, Trash2 } from "lucide-react";
+import { useTheme } from "next-themes";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ProfileMenu } from "@/components/ProfileMenu";
 import { Button } from "@/components/ui/button";
@@ -30,14 +31,27 @@ interface FriendRequest {
   id: string;
   name: string;
   avatar?: string;
+  fromUserId?: string;
+  fromUserName?: string;
 }
 
 const Friends = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { currentProfile, user } = useAuth();
+  const { theme } = useTheme();
   const currentProfileId = currentProfile?.userId;
   const authUserId = user?.uid;
+
+  const stars = useMemo(() => {
+    return [...Array(120)].map(() => ({
+      width: Math.random() * 2 + 1,
+      height: Math.random() * 2 + 1,
+      left: Math.random() * 100,
+      top: Math.random() * 100,
+      duration: Math.random() * 3 + 2,
+    }));
+  }, []);
   
   const [friends, setFriends] = useState<Friend[]>([]);
 
@@ -268,9 +282,42 @@ const Friends = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative overflow-hidden">
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+        <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-teal-500/20 rounded-full blur-[120px] mix-blend-screen" />
+        <div className="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] bg-emerald-500/20 rounded-full blur-[150px] mix-blend-screen" />
+      </div>
+
+      {/* Starry background effect - only in dark mode */}
+      {theme === "dark" && (
+        <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+          {stars.map((star, i) => (
+            <div
+              key={i}
+              className="absolute rounded-full bg-white opacity-40 shadow-[0_0_8px_rgba(255,255,255,0.8)]"
+              style={{
+                width: star.width + 'px',
+                height: star.height + 'px',
+                left: star.left + '%',
+                top: star.top + '%',
+                animation: `twinkle ${star.duration}s infinite`,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Styles for twinkling effect */}
+      <style>{`
+        @keyframes twinkle {
+          0%, 100% { opacity: 0.2; transform: scale(0.8); }
+          50% { opacity: 1; transform: scale(1.2); }
+        }
+      `}</style>
+
       {/* Top Bar */}
-      <div className="fixed top-0 right-0 left-0 h-14 border-b border-border bg-card/30 backdrop-blur-sm flex items-center justify-between px-4 z-40">
+      <div className="fixed top-0 right-0 left-0 h-14 border-b border-white/10 dark:border-white/5 bg-white/5 dark:bg-black/20 backdrop-blur-xl flex items-center justify-between px-4 z-40">
         <div className="flex items-center gap-4">
           <Button
             variant="ghost"
@@ -288,7 +335,7 @@ const Friends = () => {
       </div>
 
       {/* Content */}
-      <div className="container mx-auto px-4 pt-20 pb-8">
+      <div className="container mx-auto px-4 pt-20 pb-8 relative z-10">
         {/* Friend Requests Section */}
         {friendRequests.length > 0 && (
           <Card className="mb-8 bg-card/50 backdrop-blur-sm">
