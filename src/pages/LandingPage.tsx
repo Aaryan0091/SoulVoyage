@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useTheme } from 'next-themes';
 import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { Compass, Globe, MapPin, MessageCircle, Users, Sparkles, PlaneTakeoff, ShieldCheck } from 'lucide-react';
 
@@ -25,39 +24,10 @@ const FloatingElement = ({ children, delay = 0, yOffset = 20, className = "" }: 
   );
 };
 
-const FeatureCard = ({ icon: Icon, title, description, index }: any) => {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 50 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.6, delay: index * 0.1 }}
-      whileHover={{ y: -10, scale: 1.02 }}
-      className="bg-black/5 dark:bg-white/5 backdrop-blur-xl border border-black/10 dark:border-white/10 p-8 rounded-3xl shadow-2xl relative overflow-hidden group"
-    >
-      <div className="absolute inset-0 bg-gradient-to-br from-teal-500/10 to-emerald-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-      <div className="bg-gradient-to-br from-teal-500 to-emerald-600 w-16 h-16 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-teal-500/30">
-        <Icon className="text-white w-8 h-8" />
-      </div>
-      <h3 className="text-2xl font-bold mb-4 text-foreground">{title}</h3>
-      <p className="text-muted-foreground leading-relaxed">{description}</p>
-    </motion.div>
-  );
-};
-
 const LandingPage = () => {
   const { theme } = useTheme();
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const stars = useMemo(() => {
-    return [...Array(60)].map(() => ({
-      width: Math.random() * 2 + 1,
-      height: Math.random() * 2 + 1,
-      left: Math.random() * 100,
-      top: Math.random() * 100,
-      duration: Math.random() * 3 + 2,
-    }));
-  }, []);
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end start"],
@@ -69,6 +39,26 @@ const LandingPage = () => {
 
   return (
     <div className="min-h-screen bg-background overflow-hidden selection:bg-teal-500/30 selection:text-teal-900 dark:selection:text-teal-100" ref={containerRef}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
+        .material-symbols-outlined {
+          font-family: 'Material Symbols Outlined';
+          font-weight: normal;
+          font-style: normal;
+          font-size: 24px;
+          line-height: 1;
+          letter-spacing: normal;
+          text-transform: none;
+          display: inline-block;
+          white-space: nowrap;
+          word-wrap: normal;
+          direction: ltr;
+          -webkit-font-feature-settings: 'liga';
+          -webkit-font-smoothing: antialiased;
+        }
+      `}</style>
+
       <Navbar />
 
       {/* Hero Section */}
@@ -234,152 +224,153 @@ const LandingPage = () => {
         </motion.div>
       </section>
 
-      {/* Features Grid */}
-      <section className="py-32 relative">
-        <div className="container mx-auto px-4">
-          <div className="text-center max-w-3xl mx-auto mb-20">
-            <motion.h2 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-4xl md:text-5xl font-bold mb-6"
-            >
-              Everything you need for the <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-500 to-emerald-600">perfect trip</span>
-            </motion.h2>
-            <motion.p 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-              className="text-xl text-muted-foreground"
-            >
-              From finding companions to planning daily itineraries seamlessly.
-            </motion.p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <FeatureCard 
-              index={0}
-              icon={Users}
-              title="Vibrant Communities"
-              description="Join servers based on your destination or interests. Chat, share ideas, and find travel buddies."
-            />
-            <FeatureCard 
-              index={1}
-              icon={Compass}
-              title="Smart Itineraries"
-              description="Collaboratively build detailed trip plans. Track flights, hotels, and daily activities in one place."
-            />
-            <FeatureCard 
-              index={2}
-              icon={Globe}
-              title="Global Network"
-              description="Connect with locals or other travelers going to the same place at the same time."
-            />
-            <FeatureCard 
-              index={3}
-              icon={ShieldCheck}
-              title="Verified Profiles"
-              description="Travel with peace of mind. Our community features moderation and verification systems."
-            />
-            <FeatureCard 
-              index={4}
-              icon={MessageCircle}
-              title="Real-time Chat"
-              description="Rich messaging with photo sharing, polls, and reactions to keep the group engaged."
-            />
-            <FeatureCard 
-              index={5}
-              icon={MapPin}
-              title="Discover Places"
-              description="Explore trending trips, popular destinations, and hidden gems recommended by the community."
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Interactive CTA Section */}
-      <section className="py-32 relative overflow-hidden">
-        {/* Animated Background Mesh */}
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-teal-500/5 to-emerald-600/10" />
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-teal-500/20 blur-[120px] rounded-[100%] pointer-events-none mix-blend-screen" />
-        
-        <div className="container mx-auto px-4 relative z-10">
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95, y: 40 }}
-            whileInView={{ opacity: 1, scale: 1, y: 0 }}
-            viewport={{ once: true }}
-            whileHover={{ scale: 1.01 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="group relative rounded-[3rem] p-[1px] overflow-hidden"
-          >
-            {/* Spinning Gradient Border */}
-            <div className="absolute inset-0 bg-gradient-to-r from-teal-400 via-emerald-500 to-teal-400 opacity-50 group-hover:opacity-100 blur-md transition-opacity duration-500" />
-            <div className="absolute inset-[-100%] bg-[conic-gradient(from_0deg_at_50%_50%,#2dd4bf_0%,#10b981_50%,#2dd4bf_100%)] animate-[spin_4s_linear_infinite] opacity-50 group-hover:opacity-100 transition-opacity duration-500" />
-            
-            {/* Inner Content Box */}
-            <div className="relative h-full w-full bg-gradient-to-br from-teal-900 via-emerald-950 to-black rounded-[3rem] p-12 lg:p-24 text-center z-10 overflow-hidden flex flex-col items-center justify-center border border-white/10 dark:border-white/5 shadow-2xl">
-              {/* Starry background effect - within CTA */}
-              <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-                {stars.map((star, i) => (
-                  <div
-                    key={i}
-                    className="absolute rounded-full bg-white opacity-40 shadow-[0_0_8px_rgba(255,255,255,0.8)]"
-                    style={{
-                      width: star.width + 'px',
-                      height: star.height + 'px',
-                      left: star.left + '%',
-                      top: star.top + '%',
-                      animation: `twinkle ${star.duration}s infinite`,
-                    }}
-                  />
-                ))}
-              </div>
-              <style>{`
-                @keyframes twinkle {
-                  0%, 100% { opacity: 0.2; transform: scale(0.8); }
-                  50% { opacity: 1; transform: scale(1.2); }
-                }
-              `}</style>
-              
-              {/* Internal Decorative Elements */}
-              <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-teal-500/20 rounded-full blur-[100px] pointer-events-none mix-blend-screen" />
-              <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-emerald-500/20 rounded-full blur-[100px] pointer-events-none mix-blend-screen" />
-              <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_10%,transparent_100%)] pointer-events-none" />
-              
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.2, duration: 0.5 }}
-                className="mb-8 p-4 bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl"
-              >
-                <Globe className="w-12 h-12 text-teal-400" />
-              </motion.div>
-
-              <h2 className="text-5xl md:text-7xl font-extrabold mb-8 tracking-tight text-white drop-shadow-xl z-10">
-                Ready to <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 to-emerald-300">explore?</span>
-              </h2>
-              <p className="text-xl md:text-2xl text-teal-50/80 max-w-2xl mx-auto mb-12 font-medium z-10">
-                Join thousands of solo travelers who are already turning their dream trips into reality.
-              </p>
-              
-              <Link to="/signup-auth" className="z-10 relative">
-                <Button size="lg" className="relative group/btn h-16 w-64 text-xl bg-white text-teal-950 hover:text-teal-950 font-bold rounded-full overflow-hidden transition-all shadow-[0_0_40px_rgba(20,184,166,0.3)] hover:shadow-[0_0_60px_rgba(20,184,166,0.6)]">
-                  <span className="relative z-10 flex items-center justify-center gap-2">
-                    Start Exploring <PlaneTakeoff className="w-5 h-5 group-hover/btn:translate-x-1 transition-transform" />
-                  </span>
-                  <div className="absolute inset-0 bg-gradient-to-r from-teal-100 to-emerald-100 opacity-0 group-hover/btn:opacity-100 transition-opacity" />
-                </Button>
-              </Link>
-              
-              <p className="mt-8 text-teal-200/50 text-sm font-medium tracking-wide uppercase z-10">No credit card required • Cancel anytime</p>
+      {/* Features Section: The Kinetic Horizon */}
+      <section className="py-32 bg-background relative overflow-hidden">
+        <div className="max-w-screen-2xl mx-auto px-8 text-foreground">
+          <div className="flex flex-col md:flex-row justify-between items-end mb-20 gap-8">
+            <div className="max-w-2xl">
+              <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-6">Designed for the <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-500 to-emerald-600">Modern Nomad</span></h2>
+              <p className="text-xl text-muted-foreground leading-relaxed">We've built the tools to make solo travel less lonely and more legendary. High-precision matching meets real-time connection.</p>
             </div>
-          </motion.div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {/* Feature 1 */}
+            <div className="group relative p-10 rounded-3xl bg-black/5 dark:bg-white/5 backdrop-blur-xl border border-black/10 dark:border-white/10 hover:shadow-2xl transition-all duration-500 overflow-hidden">
+              <div className="absolute -right-8 -top-8 w-32 h-32 bg-teal-500/10 rounded-full group-hover:scale-150 transition-transform duration-700"></div>
+              <span className="material-symbols-outlined text-4xl text-teal-500 mb-8" style={{ fontVariationSettings: "'FILL' 1" }}>chat_bubble</span>
+              <h3 className="text-2xl font-bold mb-4">Real-Time Adventure Messaging</h3>
+              <p className="text-muted-foreground leading-relaxed">Drop pins, share live locations, and coordinate meetups instantly with end-to-end encrypted messaging.</p>
+            </div>
+            {/* Feature 2 */}
+            <div className="group relative p-10 rounded-3xl bg-black/5 dark:bg-white/5 backdrop-blur-xl border border-black/10 dark:border-white/10 hover:shadow-2xl transition-all duration-500 overflow-hidden">
+              <div className="absolute -right-8 -top-8 w-32 h-32 bg-emerald-500/10 rounded-full group-hover:scale-150 transition-transform duration-700"></div>
+              <span className="material-symbols-outlined text-4xl text-emerald-500 mb-8" style={{ fontVariationSettings: "'FILL' 1" }}>diversity_3</span>
+              <h3 className="text-2xl font-bold mb-4">The Friend System</h3>
+              <p className="text-muted-foreground leading-relaxed">Solo doesn't mean alone. Our AI-driven friend system matches you with explorers who share your pace and passions.</p>
+            </div>
+            {/* Feature 3 */}
+            <div className="group relative p-10 rounded-3xl bg-black/5 dark:bg-white/5 backdrop-blur-xl border border-black/10 dark:border-white/10 hover:shadow-2xl transition-all duration-500 overflow-hidden">
+              <div className="absolute -right-8 -top-8 w-32 h-32 bg-teal-500/10 rounded-full group-hover:scale-150 transition-transform duration-700"></div>
+              <span className="material-symbols-outlined text-4xl text-teal-500 mb-8" style={{ fontVariationSettings: "'FILL' 1" }}>explore</span>
+              <h3 className="text-2xl font-bold mb-4">Discover Shared Journeys</h3>
+              <p className="text-muted-foreground leading-relaxed">Browse curated itineraries from the community. Join an existing voyage or lead your own tribe.</p>
+            </div>
+          </div>
         </div>
       </section>
 
-      <Footer />
+      {/* Experience Showcase: Bento Grid */}
+      <section className="py-24 bg-muted/30">
+        <div className="max-w-screen-2xl mx-auto px-8">
+          <div className="flex flex-col gap-6">
+            {/* Top Row */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              {/* Large Image Card */}
+              <div className="lg:col-span-8 rounded-[2rem] overflow-hidden relative group border border-black/10 dark:border-white/10 min-h-[400px] lg:min-h-[500px] flex">
+                <img className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt="Group of diverse young people sitting around a campfire on a beach at night, laughing and enjoying a shared travel experience" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqC_mzFbEmbIxfxGg3fhiU2eajUo5LlTrOdc5nFL96DLJhiDFkE_5U1ltz6VSQi8SqIUp54Furi3Pb0e3lFmxR-YefF0rHQbrL4ZhpelERlKClJfYkew1LZP983F2s4t2SRfxT4bsuAgLxTyPySa0s93vED0-5c_wYB8VWbiB8EtYnxOSMOJpyrnVY2SvYD13Ct-S1Nr739iRpZRfiDKz9V94Abk068Pi9v8ZWZsrWlsfDYHOmNZg1f1iypD_Vth1O2YRA9gzQFzCM"/>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-8 lg:p-12">
+                  <div className="space-y-4">
+                    <span className="px-4 py-1 bg-teal-500/20 backdrop-blur-md text-teal-300 rounded-full text-xs font-bold uppercase tracking-widest border border-teal-500/30">Global Community</span>
+                    <h3 className="text-4xl md:text-5xl font-extrabold tracking-tight text-white">Vibrant Human Connections</h3>
+                    <p className="text-lg text-teal-50 max-w-xl">Beyond the sights, it's the people you meet. SoulVoyage prioritizes safety and authenticity in every connection.</p>
+                  </div>
+                </div>
+              </div>
+              {/* Vertical Cards Column */}
+              <div className="lg:col-span-4 flex flex-col gap-6">
+                <div className="flex-1 rounded-[2rem] bg-background p-8 flex flex-col justify-between border border-black/10 dark:border-white/10 shadow-xl dark:shadow-none min-h-[250px]">
+                  <div className="p-4 bg-emerald-500/10 rounded-2xl w-fit">
+                    <span className="material-symbols-outlined text-emerald-500">verified_user</span>
+                  </div>
+                  <div>
+                    <h4 className="text-2xl font-bold mb-2 text-foreground">Verified Safely</h4>
+                    <p className="text-muted-foreground">Every voyager is multi-step verified for peace of mind while exploring the unknown.</p>
+                  </div>
+                </div>
+                <div className="flex-1 rounded-[2rem] overflow-hidden relative group border border-black/10 dark:border-white/10 min-h-[250px]">
+                  <img className="absolute inset-0 w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700" alt="Close up of a traveler's hands holding a vintage compass over a map with warm natural lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDkOUqsJBR03Ki1EpYhE4-lCxnrygM33ixLrcfXLgTsnusv8uMkjUZfJupfEfApPN7p-boD5lfrF8hoPjMYeJl6x93uYf1GMkCJo9qfkY-PgFzI01fEUwGNLeBbKRfzhpRCjxAKtXF_EQQ5ZLyyaqlamwpPne5vYTRq9y9qcfnLIK83JA-6EBbE7mEVQrHcZ0rBmwMiJKdBsS30eLyjSsSOAPzsTTYAMHDv7N4TGRfUJJnGPu-5L3UT3wIFCQ3tPy3G44oCQc7-AKdd"/>
+                  <div className="absolute inset-0 bg-teal-500/10 mix-blend-overlay"></div>
+                  <div className="absolute inset-0 flex items-center justify-center z-10">
+                    <button className="w-16 h-16 rounded-full border border-white/20 shadow-xl flex items-center justify-center text-white group-hover:scale-110 transition-transform bg-black/40 backdrop-blur-md">
+                      <span className="material-symbols-outlined">play_arrow</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Row */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-[200px]">
+              <div className="lg:col-span-4 rounded-[2rem] bg-teal-500 p-8 text-teal-950 shadow-xl relative overflow-hidden group border border-teal-400">
+                <div className="absolute -right-10 -bottom-10 w-40 h-40 bg-white/20 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
+                <h4 className="text-4xl font-black mb-4 relative z-10">120+</h4>
+                <p className="font-bold text-lg mb-8 leading-tight relative z-10">Countries currently being explored by our community.</p>
+                <div className="flex -space-x-2 relative z-10">
+                  <div className="w-8 h-8 rounded-full bg-teal-950/20 flex items-center justify-center text-[10px] border border-teal-950/40 font-bold backdrop-blur-sm">FR</div>
+                  <div className="w-8 h-8 rounded-full bg-teal-950/20 flex items-center justify-center text-[10px] border border-teal-950/40 font-bold backdrop-blur-sm">JP</div>
+                  <div className="w-8 h-8 rounded-full bg-teal-950/20 flex items-center justify-center text-[10px] border border-teal-950/40 font-bold backdrop-blur-sm">IS</div>
+                  <div className="w-8 h-8 rounded-full bg-teal-950/20 flex items-center justify-center text-[10px] border border-teal-950/40 font-bold backdrop-blur-sm">NZ</div>
+                </div>
+              </div>
+              <div className="lg:col-span-8 rounded-[2rem] bg-black/5 dark:bg-white/5 backdrop-blur-xl p-8 flex items-center justify-between border border-black/10 dark:border-white/10 text-foreground shadow-xl relative overflow-hidden group">
+                 <div className="absolute -left-20 top-10 w-40 h-40 bg-emerald-500/5 rounded-full blur-2xl group-hover:bg-emerald-500/10 transition-colors duration-700"></div>
+                <div className="max-w-md relative z-10">
+                  <h4 className="text-2xl font-bold mb-3">The Kinetic Wallet</h4>
+                  <p className="text-muted-foreground leading-relaxed">Seamlessly split expenses with your travel tribe. No more awkward math at the dinner table.</p>
+                </div>
+                <div className="hidden md:block relative z-10 group-hover:scale-110 transition-transform duration-500">
+                  <span className="material-symbols-outlined text-7xl text-foreground/10">account_balance_wallet</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-background w-full pt-20 pb-10 border-t border-border font-['Plus_Jakarta_Sans'] relative z-20">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 px-8 max-w-screen-2xl mx-auto">
+          <div className="md:col-span-1">
+            <div className="text-xl font-black text-foreground mb-4">SoulVoyage</div>
+            <p className="text-muted-foreground text-sm leading-relaxed mb-6">
+                Navigate the Kinetic Horizon. Redefining what it means to explore the world together.
+            </p>
+            <div className="flex gap-4">
+              <a className="text-muted-foreground hover:text-teal-500 transition-colors" href="#"><span className="material-symbols-outlined">public</span></a>
+              <a className="text-muted-foreground hover:text-teal-500 transition-colors" href="#"><span className="material-symbols-outlined">alternate_email</span></a>
+              <a className="text-muted-foreground hover:text-teal-500 transition-colors" href="#"><span className="material-symbols-outlined">camera</span></a>
+            </div>
+          </div>
+          <div className="md:col-span-1 lg:ml-auto">
+            <h4 className="text-foreground font-bold mb-6">Product</h4>
+            <ul className="space-y-4 text-sm">
+              <li><a className="text-muted-foreground hover:text-teal-500 transition-colors duration-200" href="#">Features</a></li>
+              <li><a className="text-muted-foreground hover:text-teal-500 transition-colors duration-200" href="#">Community</a></li>
+              <li><a className="text-muted-foreground hover:text-teal-500 transition-colors duration-200" href="#">About</a></li>
+            </ul>
+          </div>
+          <div className="md:col-span-1 lg:ml-auto">
+            <h4 className="text-foreground font-bold mb-6">Support</h4>
+            <ul className="space-y-4 text-sm">
+              <li><a className="text-muted-foreground hover:text-teal-500 transition-colors duration-200" href="#">Privacy Policy</a></li>
+              <li><a className="text-muted-foreground hover:text-teal-500 transition-colors duration-200" href="#">Terms of Service</a></li>
+              <li><a className="text-muted-foreground hover:text-teal-500 transition-colors duration-200" href="#">Cookie Policy</a></li>
+            </ul>
+          </div>
+        </div>
+        <div className="max-w-screen-2xl mx-auto px-8 mt-20 pt-10 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
+          <p className="text-muted-foreground text-sm leading-relaxed">
+              © {(new Date().getFullYear())} SoulVoyage. Navigate the Kinetic Horizon.
+          </p>
+          <div className="text-[10px] text-muted-foreground/50 tracking-widest uppercase font-bold">Built for the brave</div>
+        </div>
+      </footer>
+
+      {/* FAB */}
+      <button className="fixed bottom-8 right-8 w-16 h-16 bg-teal-500 hover:bg-teal-400 text-teal-950 rounded-full shadow-[0_0_20px_rgba(20,184,166,0.5)] flex items-center justify-center group z-40 transition-all hover:scale-105">
+        <span className="material-symbols-outlined text-3xl group-hover:rotate-12 transition-transform">map</span>
+      </button>
+
     </div>
   );
 };
