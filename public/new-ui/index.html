@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SoulVoyage connects solo travelers through shared trips, real conversations, and a global community.">
+  <meta name="theme-color" content="#04060f">
+  <title>SoulVoyage | Find your people out there</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script type="importmap">
+  { "imports": {
+    "three": "https://unpkg.com/three@0.143.0/build/three.module.js",
+    "three/examples/jsm/": "https://unpkg.com/three@0.143.0/examples/jsm/"
+  }}
+  </script>
+  <style>
+    :root {
+      --bg:#04060f; --bg-2:#060a18; --ink:#f3f6ff; --muted:#a9b4ce; --muted-2:#74809d;
+      --line:rgba(150,175,230,.12); --line-strong:rgba(150,175,230,.24);
+      --accent:#a8f5e9; --accent-2:#62dfc9; --accent-ink:#03201b;
+      --glass:rgba(12,18,38,.22); --glass-2:rgba(16,24,48,.3);
+      --radius:18px; --radius-lg:26px; --maxw:1180px;
+      --shadow:0 30px 80px -30px rgba(0,8,28,.82);
+      --font:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; background:var(--bg); }
+    body { min-width:320px; font-family:var(--font); color:var(--ink); background:var(--bg); -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; overflow-x:hidden; }
+    a { color:inherit; text-decoration:none; }
+    button, a { -webkit-tap-highlight-color:transparent; }
+    :focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
+    .skip-link { position:fixed; top:12px; left:12px; z-index:20; padding:10px 14px; border-radius:10px; color:var(--accent-ink); background:var(--accent); transform:translateY(-160%); }
+    .skip-link:focus { transform:none; }
+    .planet-canvas { position:fixed; inset:0; z-index:0; width:100vw; height:100vh; display:block; pointer-events:none; background:radial-gradient(circle at 50% 78%,#0b2355 0,transparent 30%),var(--bg); }
+    .page { position:relative; z-index:1; min-height:100%; isolation:isolate; }
+    .page::after { content:""; position:fixed; inset:0; z-index:8; pointer-events:none; opacity:.05; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"); }
+    .section { position:relative; max-width:var(--maxw); margin:0 auto; padding:clamp(80px,12vw,160px) 24px; }
+    .eyebrow { display:inline-block; margin-bottom:18px; color:var(--accent); font-size:12px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; }
+    .section-head { position:relative; max-width:680px; margin:0 auto clamp(48px,6vw,80px); text-align:center; }
+    .section-head::before,.showcase-copy::before { content:""; position:absolute; z-index:-1; inset:-100px -150px; pointer-events:none; background:radial-gradient(ellipse,rgba(4,6,15,.18) 0%,rgba(4,6,15,.06) 52%,transparent 82%); }
+    .section-head h2,.showcase-copy h2,.cta-card h2 { font-size:clamp(30px,4.4vw,50px); font-weight:800; line-height:1.08; letter-spacing:-.035em; text-wrap:balance; text-shadow:0 2px 40px rgba(0,0,0,.6); }
+    .section-head p,.showcase-copy p,.cta-card p { margin-top:18px; color:var(--muted); font-size:clamp(16px,1.8vw,18px); line-height:1.7; text-wrap:pretty; text-shadow:0 1px 24px rgba(0,0,0,.55); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:48px; padding:13px 22px; border:1px solid transparent; border-radius:999px; font:600 15px/1 var(--font); cursor:pointer; white-space:nowrap; transition:transform .18s ease,box-shadow .25s ease,background .2s ease,border-color .2s ease; }
+    .btn svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .btn:active { transform:translateY(1px) scale(.98); }
+    .btn-primary { color:var(--accent-ink); background:linear-gradient(180deg,var(--accent),var(--accent-2)); box-shadow:0 12px 34px -10px rgba(168,245,233,.56),inset 0 1px 0 rgba(255,255,255,.48); }
+    .btn-primary:hover { transform:translateY(-2px); box-shadow:0 18px 42px -10px rgba(168,245,233,.68); }
+    .btn-outline,.btn-ghost { color:var(--ink); background:rgba(255,255,255,.045); border-color:var(--line-strong); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); box-shadow:inset 0 1px 0 rgba(255,255,255,.06); }
+    .btn-outline:hover,.btn-ghost:hover { background:rgba(255,255,255,.1); transform:translateY(-2px); }
+    .btn-ghost { min-height:42px; padding:10px 18px; }
+    [data-reveal] { opacity:0; transform:translateY(26px); transition:opacity .7s cubic-bezier(.22,.7,.2,1),transform .7s cubic-bezier(.22,.7,.2,1); transition-delay:var(--rd,0ms); }
+    [data-reveal].in { opacity:1; transform:none; }
+
+    .hero { display:flex; min-height:100dvh; flex-direction:column; background:radial-gradient(125% 62% at 50% -10%,rgba(4,6,15,.28) 0%,rgba(4,6,15,.07) 46%,transparent 72%); }
+    .nav { display:flex; width:100%; max-width:var(--maxw); margin:0 auto; padding:22px 24px; align-items:center; justify-content:space-between; gap:24px; }
+    .brand { display:inline-flex; align-items:center; gap:10px; font-size:18px; font-weight:800; letter-spacing:.04em; }
+    .brand-mark { display:grid; width:30px; height:30px; place-items:center; border:1px solid rgba(168,245,233,.34); border-radius:10px; color:var(--accent); background:rgba(168,245,233,.09); box-shadow:inset 0 1px 0 rgba(255,255,255,.1); }
+    .brand-mark svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .nav-links { display:flex; align-items:center; gap:30px; color:var(--muted); font-size:14px; font-weight:600; }
+    .nav-links a { transition:color .2s ease; }
+    .nav-links a:hover { color:var(--ink); }
+    .nav-actions { display:flex; align-items:center; gap:10px; }
+    .old-ui { color:var(--muted); font-size:13px; font-weight:600; }
+    .old-ui:hover { color:var(--accent); }
+    .hero-inner { display:flex; width:100%; max-width:var(--maxw); margin:auto; padding:70px 24px 10vh; align-items:flex-start; justify-content:center; text-align:center; }
+    .hero-copy { position:relative; display:flex; flex-direction:column; align-items:center; }
+    .hero-copy::before { content:""; position:absolute; z-index:-1; inset:-130px -200px; pointer-events:none; background:radial-gradient(ellipse,rgba(4,6,15,.18) 0%,rgba(4,6,15,.06) 54%,transparent 84%); }
+    .hero-title { max-width:15ch; font-size:clamp(40px,6.3vw,76px); font-weight:800; line-height:1.02; letter-spacing:-.055em; text-wrap:balance; text-shadow:0 3px 55px rgba(0,0,0,.72); }
+    .hero-title em { color:transparent; background:linear-gradient(180deg,var(--accent),var(--accent-2)); background-clip:text; -webkit-background-clip:text; font-style:normal; }
+    .hero-sub { max-width:610px; margin-top:24px; color:var(--muted); font-size:clamp(16px,2vw,19px); line-height:1.7; text-wrap:pretty; text-shadow:0 2px 32px rgba(0,0,0,.8); }
+    .hero-actions { display:flex; margin-top:36px; flex-wrap:wrap; justify-content:center; gap:14px; }
+    .community-strip { opacity:0; transform:translateY(24px); padding:24px 24px clamp(38px,6vw,68px); text-align:center; visibility:hidden; background:linear-gradient(180deg,transparent,rgba(4,6,15,.06) 36%,rgba(4,6,15,.1)); transition:opacity .65s cubic-bezier(.22,.7,.2,1),transform .65s cubic-bezier(.22,.7,.2,1),visibility 0s linear .65s; }
+    .community-strip.is-visible { opacity:1; transform:none; visibility:visible; transition-delay:0s; }
+    .community-label { color:rgba(168,245,233,.82); font-size:11px; font-weight:700; letter-spacing:.17em; text-transform:uppercase; }
+    .community-row { display:flex; max-width:850px; margin:24px auto 0; flex-wrap:wrap; justify-content:center; gap:clamp(18px,4vw,46px); color:var(--muted-2); }
+    .community-row span { display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:700; }
+    .community-row svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.6; }
+
+    .feature-grid { display:grid; grid-template-columns:1.08fr .92fr; grid-template-areas:"a b" "a c" "d c"; gap:18px; }
+    .card { position:relative; min-height:220px; padding:30px; overflow:hidden; border:1px solid var(--line); border-radius:var(--radius); background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:inset 0 1px 0 rgba(255,255,255,.055); transition:transform .25s ease,border-color .25s ease,background .25s ease; }
+    .card::before { content:""; position:absolute; inset:0; opacity:0; pointer-events:none; background:radial-gradient(120% 120% at 0 0,rgba(168,245,233,.1),transparent 46%); transition:opacity .25s ease; }
+    .card:hover { transform:translateY(-4px); border-color:var(--line-strong); background:var(--glass-2); }
+    .card:hover::before { opacity:1; }
+    .card:nth-child(1) { grid-area:a; min-height:458px; display:flex; flex-direction:column; justify-content:flex-end; }
+    .card:nth-child(2) { grid-area:b; }
+    .card:nth-child(3) { grid-area:c; min-height:458px; display:flex; flex-direction:column; justify-content:flex-end; }
+    .card:nth-child(4) { grid-area:d; }
+    .card-icon { position:relative; display:grid; width:48px; height:48px; margin-bottom:54px; place-items:center; border:1px solid rgba(168,245,233,.2); border-radius:13px; color:var(--accent); background:rgba(168,245,233,.09); }
+    .card-icon svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+    .card h3 { position:relative; margin-bottom:10px; font-size:20px; letter-spacing:-.02em; }
+    .card p { position:relative; max-width:46ch; color:var(--muted); font-size:15px; line-height:1.7; }
+    .orbit { position:absolute; top:-90px; right:-90px; width:260px; height:260px; border:1px solid rgba(168,245,233,.14); border-radius:50%; }
+    .orbit::before,.orbit::after { content:""; position:absolute; border:1px solid rgba(168,245,233,.1); border-radius:50%; }
+    .orbit::before { inset:34px; }
+    .orbit::after { inset:72px; background:rgba(168,245,233,.05); }
+
+    .showcase-grid { display:grid; grid-template-columns:1fr 1.05fr; align-items:center; gap:clamp(36px,6vw,72px); }
+    .showcase-copy { position:relative; }
+    .showcase-copy p { max-width:50ch; }
+    .showcase-copy .btn { margin-top:30px; }
+    .journey-map { position:relative; min-height:490px; padding:24px; overflow:hidden; border:1px solid var(--line-strong); border-radius:var(--radius-lg); background:var(--glass-2); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.08); }
+    .journey-map::before { content:""; position:absolute; inset:0; background:radial-gradient(circle at 74% 28%,rgba(168,245,233,.14),transparent 28%),linear-gradient(145deg,rgba(58,108,255,.1),transparent 50%); }
+    .map-top { position:relative; display:flex; align-items:center; justify-content:space-between; }
+    .map-top strong { font-size:15px; }
+    .map-status { color:var(--accent); font-size:12px; font-weight:700; }
+    .route-field { position:relative; min-height:330px; margin-top:24px; overflow:hidden; border:1px solid var(--line); border-radius:15px; background:radial-gradient(circle at 50% 45%,rgba(33,69,115,.32),rgba(1,6,20,.46)); }
+    .route-field::before { content:""; position:absolute; inset:-30%; opacity:.24; background-image:linear-gradient(rgba(168,245,233,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(168,245,233,.2) 1px,transparent 1px); background-size:42px 42px; transform:perspective(340px) rotateX(58deg) translateY(34%); }
+    .route-line { position:absolute; left:18%; top:60%; width:66%; height:2px; background:linear-gradient(90deg,var(--accent),rgba(168,245,233,.15),var(--accent)); transform:rotate(-22deg); box-shadow:0 0 18px rgba(168,245,233,.5); }
+    .route-line::before,.route-line::after { content:""; position:absolute; top:50%; width:13px; height:13px; border:3px solid var(--accent); border-radius:50%; background:#07101e; transform:translateY(-50%); box-shadow:0 0 0 8px rgba(168,245,233,.08); }
+    .route-line::before { left:-5px; }
+    .route-line::after { right:-5px; }
+    .traveler-card { position:absolute; right:7%; bottom:8%; width:min(260px,70%); padding:16px; border:1px solid var(--line-strong); border-radius:14px; background:rgba(7,13,29,.5); backdrop-filter:blur(12px); }
+    .traveler-card small { color:var(--accent); font-weight:700; }
+    .traveler-card h3 { margin-top:8px; font-size:17px; }
+    .traveler-card p { margin-top:7px; color:var(--muted); font-size:13px; line-height:1.55; }
+    .stats { display:grid; margin-top:clamp(56px,8vw,96px); grid-template-columns:repeat(4,1fr); gap:18px; }
+    .stat { padding:30px 18px; border:1px solid var(--line); border-radius:var(--radius); text-align:center; background:var(--glass); backdrop-filter:blur(12px); }
+    .stat-value { color:transparent; background:linear-gradient(180deg,#f3f6ff,var(--accent)); background-clip:text; -webkit-background-clip:text; font-size:clamp(28px,3.6vw,42px); font-weight:800; letter-spacing:-.04em; }
+    .stat-label { margin-top:8px; color:var(--muted); font-size:13px; line-height:1.5; }
+
+    .cta-card { max-width:780px; margin:0 auto; padding:clamp(48px,7vw,80px) clamp(28px,5vw,64px); border:1px solid var(--line-strong); border-radius:var(--radius-lg); text-align:center; background:radial-gradient(120% 140% at 50% 0,rgba(168,245,233,.13),transparent 55%),var(--glass-2); backdrop-filter:blur(18px); box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.08); }
+    .cta-card p { max-width:590px; margin-right:auto; margin-left:auto; }
+    .footer { display:flex; margin-top:clamp(64px,9vw,110px); padding-top:48px; border-top:1px solid var(--line); align-items:flex-start; justify-content:space-between; gap:48px; }
+    .footer-brand { max-width:300px; }
+    .footer-brand p { margin-top:14px; color:var(--muted); font-size:14px; line-height:1.7; }
+    .footer-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(34px,6vw,72px); }
+    .footer-cols h3 { margin-bottom:15px; color:var(--muted-2); font-size:11px; letter-spacing:.14em; text-transform:uppercase; }
+    .footer-cols a { display:block; margin-top:11px; color:var(--muted); font-size:13px; transition:color .2s ease; }
+    .footer-cols a:hover { color:var(--accent); }
+    .copyright { margin-top:54px; color:var(--muted-2); font-size:12px; text-align:center; }
+
+    @media (max-width:980px) {
+      .feature-grid { grid-template-columns:1fr 1fr; grid-template-areas:"a b" "c d"; }
+      .card,.card:nth-child(1),.card:nth-child(3) { min-height:280px; }
+      .showcase-grid { grid-template-columns:1fr; }
+      .showcase-copy { max-width:650px; margin:0 auto; text-align:center; }
+      .showcase-copy p { margin-right:auto; margin-left:auto; }
+      .stats { grid-template-columns:1fr 1fr; }
+    }
+    @media (max-width:720px) {
+      .nav { padding:18px 20px; }
+      .nav-links,.old-ui { display:none; }
+      .section { padding:clamp(64px,16vw,110px) 20px; }
+      .hero-inner { padding-right:20px; padding-left:20px; }
+      .brand { font-size:16px; }
+    }
+    @media (max-width:560px) {
+      .feature-grid { grid-template-columns:1fr; grid-template-areas:"a" "b" "c" "d"; }
+      .card,.card:nth-child(1),.card:nth-child(3) { min-height:250px; }
+      .hero-actions { width:100%; }
+      .hero-actions .btn { flex:1 1 100%; }
+      .journey-map { min-height:420px; padding:16px; }
+      .footer { flex-direction:column; }
+      .footer-cols { width:100%; grid-template-columns:repeat(2,1fr); }
+    }
+    @media (max-width:380px) {
+      .stats,.footer-cols { grid-template-columns:1fr; }
+      .community-row { gap:14px 20px; }
+      .community-row span { font-size:12px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      html { scroll-behavior:auto; }
+      *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+      [data-reveal] { opacity:1; transform:none; }
+      .community-strip { transform:none; transition-duration:.01ms; }
+    }
+    @media (prefers-reduced-transparency:reduce) {
+      .card,.journey-map,.stat,.cta-card,.btn-outline,.btn-ghost { background:#0d1429; backdrop-filter:none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <canvas class="planet-canvas" aria-hidden="true"></canvas>
+  <div class="page" id="top">
+    <header class="hero">
+      <nav class="nav" aria-label="Primary navigation">
+        <a class="brand" href="#top" aria-label="SoulVoyage home">
+          <span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path d="M3 12h18M12 3c3 3.4 3 14.6 0 18M12 3c-3 3.4-3 14.6 0 18"/></svg></span>
+          soulVoyage
+        </a>
+        <div class="nav-links">
+          <a href="#features">Why SoulVoyage</a>
+          <a href="#journeys">Journeys</a>
+          <a href="/explore">Explore</a>
+          <a href="#community">Community</a>
+        </div>
+        <div class="nav-actions">
+          <a class="old-ui" href="/">Old UI</a>
+          <a class="btn btn-ghost" href="/login-auth">Log in</a>
+        </div>
+      </nav>
+
+      <main class="hero-inner" id="content">
+        <div class="hero-copy">
+          <h1 class="hero-title" data-reveal style="--rd:60ms">Go solo.<br>Never travel <em>alone.</em></h1>
+          <p class="hero-sub" data-reveal style="--rd:180ms">Meet travelers who move like you do. Plan shared journeys, build real friendships, and find your people anywhere on Earth.</p>
+          <div class="hero-actions" data-reveal style="--rd:300ms">
+            <a class="btn btn-primary" href="/signup-auth">Start your voyage <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+            <a class="btn btn-outline" href="/explore">Explore journeys</a>
+          </div>
+        </div>
+      </main>
+
+      <div class="community-strip" id="community">
+        <div class="community-label">Made for every kind of traveler</div>
+        <div class="community-row">
+          <span><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path d="M3 12h18"/></svg>City seekers</span>
+          <span><svg viewBox="0 0 24 24"><path d="m3 20 7-13 4 7 2-3 5 9Z"/></svg>Trail walkers</span>
+          <span><svg viewBox="0 0 24 24"><path d="M3 17h18M6 17l2-9h8l2 9M10 8V5h4v3"/></svg>Weekend roamers</span>
+          <span><svg viewBox="0 0 24 24"><path d="M4 18 20 6M7 6h13v13"/></svg>Long-haul dreamers</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="section features" id="features">
+      <div class="section-head">
+        <span class="eyebrow" data-reveal>Travel in good company</span>
+        <h2 data-reveal style="--rd:80ms">Everything you need to turn a place into a shared story</h2>
+        <p data-reveal style="--rd:160ms">Find compatible people, shape the plan together, and stay connected from the first idea to the flight home.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="card" data-reveal style="--rd:0ms"><span class="orbit"></span><div class="card-icon"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></div><h3>Discover your travel rhythm</h3><p>Explore trips by destination, pace, budget, and interests. Find plans that feel right before you ever send a message.</p></article>
+        <article class="card" data-reveal style="--rd:90ms"><div class="card-icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><h3>Meet the people behind the plan</h3><p>Profiles, shared interests, and direct conversation make it easier to build trust naturally.</p></article>
+        <article class="card" data-reveal style="--rd:180ms"><span class="orbit"></span><div class="card-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 16v-4M13 16V8M18 16V9"/></svg></div><h3>Plan together in real time</h3><p>Turn group conversations into clear trip details. Keep dates, places, people, and budgets in one shared space.</p></article>
+        <article class="card" data-reveal style="--rd:270ms"><div class="card-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Stay in control</h3><p>Choose who you connect with, manage communities clearly, and travel with confidence.</p></article>
+      </div>
+    </section>
+
+    <section class="section showcase" id="journeys">
+      <div class="showcase-grid">
+        <div class="showcase-copy">
+          <span class="eyebrow" data-reveal>From idea to itinerary</span>
+          <h2 data-reveal style="--rd:90ms">Watch a journey take shape around the world</h2>
+          <p data-reveal style="--rd:180ms">Start with a destination. Add the dates and budget. SoulVoyage helps the right travelers find the plan and build it with you.</p>
+          <a class="btn btn-primary" href="/explore" data-reveal style="--rd:270ms">See public journeys <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+        </div>
+        <div class="journey-map" data-reveal style="--rd:160ms">
+          <div class="map-top"><strong>Kyoto to Nara</strong><span class="map-status">Planning now</span></div>
+          <div class="route-field"><span class="route-line"></span><div class="traveler-card"><small>Autumn route</small><h3>Temples, trails, and quiet mornings</h3><p>Eight days, four travelers, one flexible plan built together.</p></div></div>
+        </div>
+      </div>
+      <div class="stats" aria-label="Community highlights">
+        <div class="stat" data-reveal style="--rd:0ms"><div class="stat-value">1 place</div><div class="stat-label">for plans and conversations</div></div>
+        <div class="stat" data-reveal style="--rd:80ms"><div class="stat-value">Your pace</div><div class="stat-label">from slow travel to packed days</div></div>
+        <div class="stat" data-reveal style="--rd:160ms"><div class="stat-value">Real people</div><div class="stat-label">connected through shared intent</div></div>
+        <div class="stat" data-reveal style="--rd:240ms"><div class="stat-value">Any map</div><div class="stat-label">ready for the next shared story</div></div>
+      </div>
+    </section>
+
+    <section class="section cta" id="cta">
+      <div class="cta-card">
+        <span class="eyebrow" data-reveal style="--rd:60ms">Your next chapter is out there</span>
+        <h2 data-reveal style="--rd:140ms">Find the people who make the journey better</h2>
+        <p data-reveal style="--rd:220ms">Create a profile, explore active plans, and start a conversation. Your first shared voyage can begin today.</p>
+        <div class="hero-actions" data-reveal style="--rd:300ms"><a class="btn btn-primary" href="/signup-auth">Join SoulVoyage <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a><a class="btn btn-outline" href="/">Return to old UI</a></div>
+      </div>
+      <footer class="footer">
+        <div class="footer-brand"><a class="brand" href="#top"><span class="brand-mark">S</span>soulVoyage</a><p>A social home for solo travelers who want freedom without isolation.</p></div>
+        <div class="footer-cols">
+          <div><h3>Explore</h3><a href="#features">Why SoulVoyage</a><a href="/explore">Journeys</a><a href="/friends">Friends</a></div>
+          <div><h3>Account</h3><a href="/signup-auth">Create account</a><a href="/login-auth">Log in</a><a href="/forgot-password">Reset password</a></div>
+          <div><h3>Experience</h3><a href="/">Old UI</a><a href="#top">New UI</a><a href="#community">Community</a></div>
+        </div>
+      </footer>
+      <div class="copyright">© <span id="year"></span> SoulVoyage. Built for the road ahead.</div>
+    </section>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+    import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+    import { GammaCorrectionShader } from 'three/examples/jsm/shaders/GammaCorrectionShader.js';
+    import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+    import Lenis from 'https://unpkg.com/lenis@1.3.23/dist/lenis.mjs';
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const communityStrip = document.querySelector('.community-strip');
+    let communityVisible = reduceMotion;
+    if (communityVisible) communityStrip.classList.add('is-visible');
+    const revealItems = [...document.querySelectorAll('[data-reveal]')];
+    if (reduceMotion || !('IntersectionObserver' in window)) revealItems.forEach(item => item.classList.add('in'));
+    else {
+      const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+        if (entry.isIntersecting) { entry.target.classList.add('in'); observer.unobserve(entry.target); }
+      }), { threshold:.18, rootMargin:'0px 0px -8% 0px' });
+      revealItems.forEach(item => observer.observe(item));
+    }
+    if (!reduceMotion) {
+      const lenis = new Lenis({ duration:1.15, smoothWheel:true, touchMultiplier:1.5 });
+      const lenisFrame = time => { lenis.raf(time); requestAnimationFrame(lenisFrame); };
+      requestAnimationFrame(lenisFrame);
+    }
+
+    const canvas = document.querySelector('.planet-canvas');
+    const renderer = new THREE.WebGL1Renderer({ canvas, antialias:true, alpha:false });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.VSMShadowMap;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x04060f);
+    const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, .1, 200);
+    camera.position.set(0,0,8);
+    scene.add(camera);
+    scene.add(new THREE.AmbientLight(0xc9ddff,.75));
+    const sun = new THREE.DirectionalLight(0xffffff,1.2); sun.position.set(-4,7,5); scene.add(sun);
+
+    const world = new THREE.Group(); scene.add(world);
+    const planetGroup = new THREE.Group(); planetGroup.rotation.z=.37; world.add(planetGroup);
+    const cloudGroup = new THREE.Group(); cloudGroup.rotation.z=.37; world.add(cloudGroup);
+    const PLANET_RADIUS=1.95;
+    let planetReady=false, entryStart=0;
+
+    const halo = new THREE.Mesh(new THREE.SphereGeometry(PLANET_RADIUS*1.08,64,64),new THREE.ShaderMaterial({
+      transparent:true, side:THREE.FrontSide, blending:THREE.AdditiveBlending, depthWrite:false,
+      uniforms:{ glow:{value:new THREE.Color('#3a6cff')} },
+      vertexShader:'varying vec3 n;varying vec3 p;void main(){n=normalize(normalMatrix*normal);p=(modelViewMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*vec4(p,1.);}',
+      fragmentShader:'uniform vec3 glow;varying vec3 n;varying vec3 p;void main(){float rim=1.0-clamp(dot(normalize(n),normalize(-p)),0.0,1.0);float i=pow(rim,5.0);gl_FragColor=vec4(glow,i*.38);}'
+    })); world.add(halo);
+
+    const starsGeometry = new THREE.BufferGeometry();
+    const stars=[]; for(let i=0;i<3200;i++){const u=Math.random(),v=Math.random(),theta=2*Math.PI*u,phi=Math.acos(2*v-1),r=70+Math.random()*20;stars.push(r*Math.sin(phi)*Math.cos(theta),r*Math.sin(phi)*Math.sin(theta),r*Math.cos(phi));}
+    starsGeometry.setAttribute('position',new THREE.Float32BufferAttribute(stars,3));
+    const starsPoints = new THREE.Points(starsGeometry,new THREE.ShaderMaterial({
+      transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+      uniforms:{time:{value:0},pixelRatio:{value:Math.min(devicePixelRatio,2)}},
+      vertexShader:'uniform float time;uniform float pixelRatio;varying float brightness;void main(){float seed=fract(sin(dot(position,vec3(12.9898,78.233,37.719)))*43758.5453);brightness=.55+.45*sin(time*.6+seed*40.);gl_PointSize=(1.+seed*1.8)*pixelRatio;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:'varying float brightness;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(.78,.87,1.,smoothstep(.5,.1,d)*brightness);}'
+    })); scene.add(starsPoints);
+
+    const fallbackPlanet = new THREE.Mesh(new THREE.SphereGeometry(PLANET_RADIUS,96,96),new THREE.MeshStandardMaterial({color:0x12316a,roughness:.72,metalness:.08,emissive:0x06142d,emissiveIntensity:.7}));
+    planetGroup.add(fallbackPlanet);
+    const fallbackLand = new THREE.Mesh(new THREE.SphereGeometry(PLANET_RADIUS*1.002,96,96),new THREE.MeshStandardMaterial({color:0x174d45,transparent:true,opacity:.18,roughness:1,wireframe:true})); planetGroup.add(fallbackLand);
+
+    const ASSET_BASE='https://api.getlayers.ai/storage/v1/object/public/public/assets/ascend-d9857ad1f2';
+    const draco=new DRACOLoader(); draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.5/');
+    const loader=new GLTFLoader(); loader.setDRACOLoader(draco);
+    const textureLoader=new THREE.TextureLoader();
+    loader.load(`${ASSET_BASE}/planet.glb`,gltf=>{
+      let mesh=null; gltf.scene.traverse(obj=>{if(!mesh&&obj.isMesh)mesh=obj;});
+      if(!mesh)return;
+      // Normalize the mesh itself; the GLTF scene also contains authored transforms.
+      // Keeping that scene caused an enormous Earth to fill the space background.
+      const geometry=mesh.geometry.clone(); geometry.computeBoundingSphere();
+      const {center,radius}=geometry.boundingSphere;
+      geometry.translate(-center.x,-center.y,-center.z);
+      geometry.scale(PLANET_RADIUS/radius,PLANET_RADIUS/radius,PLANET_RADIUS/radius);
+      const source=Array.isArray(mesh.material)?mesh.material[0]:mesh.material;
+      const earth=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({map:source.map,color:0xffffff,roughness:1,metalness:0}));
+      planetGroup.remove(fallbackPlanet,fallbackLand); planetGroup.add(earth); planetReady=true; entryStart=performance.now();
+    },undefined,()=>{planetReady=true;entryStart=performance.now();});
+    textureLoader.load(`${ASSET_BASE}/planet-clouds.png`,texture=>{
+      texture.wrapS=texture.wrapT=THREE.RepeatWrapping; texture.repeat.set(5,5);
+      [[1.012,.08],[1.04,.04],[1.075,.02]].forEach(([scale,opacity],index)=>{
+        const cloud=new THREE.Mesh(new THREE.SphereGeometry(PLANET_RADIUS*scale,64,64),new THREE.MeshStandardMaterial({map:texture,transparent:true,opacity,depthWrite:false,color:0xbdd6e8,blending:THREE.NormalBlending}));
+        cloud.rotation.y=index*2.1; cloud.userData.speed=[.025,.06,.04][index]; cloudGroup.add(cloud);
+      });
+    });
+
+    const renderPass=new RenderPass(scene,camera);
+    const composer=new EffectComposer(renderer); composer.addPass(renderPass); composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.12,.35,.78)); composer.addPass(new ShaderPass(GammaCorrectionShader));
+    const STOPS_X=[{p:0,v:0},{p:.32,v:-3.1},{p:.64,v:3.2},{p:1,v:0}];
+    const STOPS_Y=[{p:0,v:-4.5},{p:.32,v:.55},{p:.64,v:.45},{p:1,v:.15}];
+    const STOPS_S=[{p:0,v:2.15},{p:.32,v:1},{p:.64,v:.92},{p:1,v:1.12}];
+    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+    const sample=(stops,p)=>{for(let i=0;i<stops.length-1;i++){const a=stops[i],b=stops[i+1];if(p<=b.p){let t=clamp((p-a.p)/(b.p-a.p),0,1);t=t*t*(3-2*t);return a.v+(b.v-a.v)*t;}}return stops.at(-1).v;};
+    let curP=0,curX=0,curY=-4.5,curS=2.15,spin=0,last=performance.now();
+    function frame(now){
+      requestAnimationFrame(frame); const dt=Math.min((now-last)/1000,.05); last=now;
+      const shouldShowCommunity=reduceMotion||scrollY>Math.min(150,innerHeight*.12);
+      if(shouldShowCommunity!==communityVisible){communityVisible=shouldShowCommunity;communityStrip.classList.toggle('is-visible',communityVisible);}
+      const maxScroll=Math.max(1,document.documentElement.scrollHeight-innerHeight); const target=clamp(scrollY/maxScroll,0,1);
+      curP+=(target-curP)*Math.min(1,dt*4.5); const k=Math.min(1,dt*3.2),side=clamp(innerWidth/1200,.5,1);
+      curX+=(sample(STOPS_X,curP)*side-curX)*k; curY+=(sample(STOPS_Y,curP)-curY)*k; curS+=(sample(STOPS_S,curP)-curS)*k;
+      let entryY=0; if(planetReady&&!reduceMotion){const t=clamp((now-entryStart)/1900,0,1);entryY=-6.5*Math.pow(1-t,3);}
+      world.position.set(curX,curY+entryY,0); world.scale.setScalar(curS); if(!reduceMotion)spin+=dt*.03; planetGroup.rotation.y=2.07+spin+curP*Math.PI*1.6;
+      if(!reduceMotion){cloudGroup.children.forEach(c=>c.rotation.y+=dt*c.userData.speed);starsPoints.material.uniforms.time.value+=dt;}
+      composer.render();
+    }
+    function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight,false);composer.setSize(innerWidth,innerHeight);}
+    addEventListener('resize',resize,{passive:true}); resize(); requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

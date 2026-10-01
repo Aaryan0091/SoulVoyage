@@ -37,6 +37,14 @@ const Navbar = () => {
 
           <div className="flex items-center gap-4">
             <Button
+              asChild
+              variant="outline"
+              className="h-10 rounded-full border-foreground/15 bg-background/40 px-4 text-sm font-semibold backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#a8f5e9] hover:bg-[#a8f5e9] hover:text-slate-950 active:translate-y-0 active:scale-[0.98] focus-visible:ring-[#a8f5e9]"
+            >
+              <a href="/new-ui/index.html">Try new UI</a>
+            </Button>
+
+            <Button
               variant="ghost"
               size="icon"
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
