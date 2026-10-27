@@ -8,6 +8,9 @@
   <title>SoulVoyage | Find your people out there</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preload" href="./planet.glb" as="fetch" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script type="importmap">
   { "imports": {
@@ -33,13 +36,13 @@
     :focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
     .skip-link { position:fixed; top:12px; left:12px; z-index:20; padding:10px 14px; border-radius:10px; color:var(--accent-ink); background:var(--accent); transform:translateY(-160%); }
     .skip-link:focus { transform:none; }
-    .planet-canvas { position:fixed; inset:0; z-index:0; width:100vw; height:100vh; display:block; pointer-events:none; background:radial-gradient(circle at 50% 78%,#0b2355 0,transparent 30%),var(--bg); }
+    .planet-canvas { position:fixed; inset:0; z-index:0; width:100vw; height:100vh; display:block; pointer-events:none; background:radial-gradient(ellipse 68% 46% at 50% 108%,rgba(67,126,190,.7) 0%,rgba(15,52,105,.7) 48%,transparent 50%),radial-gradient(circle at 50% 78%,#0b2355 0,transparent 30%),var(--bg); }
     .page { position:relative; z-index:1; min-height:100%; isolation:isolate; }
     .page::after { content:""; position:fixed; inset:0; z-index:8; pointer-events:none; opacity:.05; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"); }
     .section { position:relative; max-width:var(--maxw); margin:0 auto; padding:clamp(80px,12vw,160px) 24px; }
     .eyebrow { display:inline-block; margin-bottom:18px; color:var(--accent); font-size:12px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; }
     .section-head { position:relative; max-width:680px; margin:0 auto clamp(48px,6vw,80px); text-align:center; }
-    .section-head::before,.showcase-copy::before { content:""; position:absolute; z-index:-1; inset:-100px -150px; pointer-events:none; background:radial-gradient(ellipse,rgba(4,6,15,.18) 0%,rgba(4,6,15,.06) 52%,transparent 82%); }
+    .section-head::before,.showcase-copy::before { content:none; }
     .section-head h2,.showcase-copy h2,.cta-card h2 { font-size:clamp(30px,4.4vw,50px); font-weight:800; line-height:1.08; letter-spacing:-.035em; text-wrap:balance; text-shadow:0 2px 40px rgba(0,0,0,.6); }
     .section-head p,.showcase-copy p,.cta-card p { margin-top:18px; color:var(--muted); font-size:clamp(16px,1.8vw,18px); line-height:1.7; text-wrap:pretty; text-shadow:0 1px 24px rgba(0,0,0,.55); }
     .btn { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:48px; padding:13px 22px; border:1px solid transparent; border-radius:999px; font:600 15px/1 var(--font); cursor:pointer; white-space:nowrap; transition:transform .18s ease,box-shadow .25s ease,background .2s ease,border-color .2s ease; }
@@ -53,7 +56,7 @@
     [data-reveal] { opacity:0; transform:translateY(26px); transition:opacity .7s cubic-bezier(.22,.7,.2,1),transform .7s cubic-bezier(.22,.7,.2,1); transition-delay:var(--rd,0ms); }
     [data-reveal].in { opacity:1; transform:none; }
 
-    .hero { display:flex; min-height:100dvh; flex-direction:column; background:radial-gradient(125% 62% at 50% -10%,rgba(4,6,15,.28) 0%,rgba(4,6,15,.07) 46%,transparent 72%); }
+    .hero { display:flex; min-height:100dvh; flex-direction:column; background:transparent; }
     .nav { display:flex; width:100%; max-width:var(--maxw); margin:0 auto; padding:22px 24px; align-items:center; justify-content:space-between; gap:24px; }
     .brand { display:inline-flex; align-items:center; gap:10px; font-size:18px; font-weight:800; letter-spacing:.04em; }
     .brand-mark { display:grid; width:30px; height:30px; place-items:center; border:1px solid rgba(168,245,233,.34); border-radius:10px; color:var(--accent); background:rgba(168,245,233,.09); box-shadow:inset 0 1px 0 rgba(255,255,255,.1); }
@@ -66,12 +69,12 @@
     .old-ui:hover { color:var(--accent); }
     .hero-inner { display:flex; width:100%; max-width:var(--maxw); margin:auto; padding:70px 24px 10vh; align-items:flex-start; justify-content:center; text-align:center; }
     .hero-copy { position:relative; display:flex; flex-direction:column; align-items:center; }
-    .hero-copy::before { content:""; position:absolute; z-index:-1; inset:-130px -200px; pointer-events:none; background:radial-gradient(ellipse,rgba(4,6,15,.18) 0%,rgba(4,6,15,.06) 54%,transparent 84%); }
+    .hero-copy::before { content:none; }
     .hero-title { max-width:15ch; font-size:clamp(40px,6.3vw,76px); font-weight:800; line-height:1.02; letter-spacing:-.055em; text-wrap:balance; text-shadow:0 3px 55px rgba(0,0,0,.72); }
     .hero-title em { color:transparent; background:linear-gradient(180deg,var(--accent),var(--accent-2)); background-clip:text; -webkit-background-clip:text; font-style:normal; }
     .hero-sub { max-width:610px; margin-top:24px; color:var(--muted); font-size:clamp(16px,2vw,19px); line-height:1.7; text-wrap:pretty; text-shadow:0 2px 32px rgba(0,0,0,.8); }
     .hero-actions { display:flex; margin-top:36px; flex-wrap:wrap; justify-content:center; gap:14px; }
-    .community-strip { opacity:0; transform:translateY(24px); padding:24px 24px clamp(38px,6vw,68px); text-align:center; visibility:hidden; background:linear-gradient(180deg,transparent,rgba(4,6,15,.06) 36%,rgba(4,6,15,.1)); transition:opacity .65s cubic-bezier(.22,.7,.2,1),transform .65s cubic-bezier(.22,.7,.2,1),visibility 0s linear .65s; }
+    .community-strip { opacity:0; transform:translateY(24px); padding:24px 24px clamp(38px,6vw,68px); text-align:center; visibility:hidden; background:transparent; transition:opacity .65s cubic-bezier(.22,.7,.2,1),transform .65s cubic-bezier(.22,.7,.2,1),visibility 0s linear .65s; }
     .community-strip.is-visible { opacity:1; transform:none; visibility:visible; transition-delay:0s; }
     .community-label { color:rgba(168,245,233,.82); font-size:11px; font-weight:700; letter-spacing:.17em; text-transform:uppercase; }
     .community-row { display:flex; max-width:850px; margin:24px auto 0; flex-wrap:wrap; justify-content:center; gap:clamp(18px,4vw,46px); color:var(--muted-2); }
@@ -317,7 +320,6 @@
     const planetGroup = new THREE.Group(); planetGroup.rotation.z=.37; world.add(planetGroup);
     const cloudGroup = new THREE.Group(); cloudGroup.rotation.z=.37; world.add(cloudGroup);
     const PLANET_RADIUS=1.95;
-    let planetReady=false, entryStart=0;
 
     const halo = new THREE.Mesh(new THREE.SphereGeometry(PLANET_RADIUS*1.08,64,64),new THREE.ShaderMaterial({
       transparent:true, side:THREE.FrontSide, blending:THREE.AdditiveBlending, depthWrite:false,
@@ -336,15 +338,25 @@
       fragmentShader:'varying float brightness;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(.78,.87,1.,smoothstep(.5,.1,d)*brightness);}'
     })); scene.add(starsPoints);
 
-    const fallbackPlanet = new THREE.Mesh(new THREE.SphereGeometry(PLANET_RADIUS,96,96),new THREE.MeshStandardMaterial({color:0x12316a,roughness:.72,metalness:.08,emissive:0x06142d,emissiveIntensity:.7}));
+    const previewCanvas=document.createElement('canvas'); previewCanvas.width=1024; previewCanvas.height=512;
+    const previewCtx=previewCanvas.getContext('2d');
+    const ocean=previewCtx.createLinearGradient(0,0,0,512); ocean.addColorStop(0,'#123d72'); ocean.addColorStop(.55,'#0c2f61'); ocean.addColorStop(1,'#071b42'); previewCtx.fillStyle=ocean; previewCtx.fillRect(0,0,1024,512);
+    const drawLand=(points,color)=>{previewCtx.beginPath();points.forEach(([x,y],index)=>index?previewCtx.lineTo(x,y):previewCtx.moveTo(x,y));previewCtx.closePath();previewCtx.fillStyle=color;previewCtx.fill();};
+    drawLand([[72,108],[132,76],[204,86],[269,126],[278,174],[242,206],[211,253],[158,238],[130,194],[86,168]],'#52764c');
+    drawLand([[267,248],[326,258],[368,303],[354,356],[327,420],[294,472],[278,405],[250,338]],'#426d43');
+    drawLand([[462,112],[526,91],[602,102],[650,128],[619,161],[561,165],[528,143],[492,159]],'#667c4a');
+    drawLand([[501,170],[577,155],[628,198],[616,267],[583,348],[541,390],[508,329],[483,247]],'#557748');
+    drawLand([[607,105],[692,74],[805,91],[909,138],[928,191],[868,225],[790,204],[740,236],[665,195],[617,159]],'#5c7948');
+    drawLand([[804,321],[872,310],[930,343],[914,393],[856,410],[809,377]],'#5e7548');
+    previewCtx.fillStyle='rgba(235,245,255,.82)';previewCtx.fillRect(0,0,1024,24);previewCtx.fillRect(0,488,1024,24);
+    const previewTexture=new THREE.CanvasTexture(previewCanvas);previewTexture.encoding=THREE.sRGBEncoding;
+    const fallbackPlanet = new THREE.Mesh(new THREE.SphereGeometry(PLANET_RADIUS,64,64),new THREE.MeshStandardMaterial({map:previewTexture,roughness:.9,metalness:0,emissive:0x03102a,emissiveIntensity:.18}));
     planetGroup.add(fallbackPlanet);
     const fallbackLand = new THREE.Mesh(new THREE.SphereGeometry(PLANET_RADIUS*1.002,96,96),new THREE.MeshStandardMaterial({color:0x174d45,transparent:true,opacity:.18,roughness:1,wireframe:true})); planetGroup.add(fallbackLand);
 
-    const ASSET_BASE='https://api.getlayers.ai/storage/v1/object/public/public/assets/ascend-d9857ad1f2';
     const draco=new DRACOLoader(); draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.5/');
     const loader=new GLTFLoader(); loader.setDRACOLoader(draco);
-    const textureLoader=new THREE.TextureLoader();
-    loader.load(`${ASSET_BASE}/planet.glb`,gltf=>{
+    loader.load('./planet.glb',gltf=>{
       let mesh=null; gltf.scene.traverse(obj=>{if(!mesh&&obj.isMesh)mesh=obj;});
       if(!mesh)return;
       // Normalize the mesh itself; the GLTF scene also contains authored transforms.
@@ -355,14 +367,8 @@
       geometry.scale(PLANET_RADIUS/radius,PLANET_RADIUS/radius,PLANET_RADIUS/radius);
       const source=Array.isArray(mesh.material)?mesh.material[0]:mesh.material;
       const earth=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({map:source.map,color:0xffffff,roughness:1,metalness:0}));
-      planetGroup.remove(fallbackPlanet,fallbackLand); planetGroup.add(earth); planetReady=true; entryStart=performance.now();
-    },undefined,()=>{planetReady=true;entryStart=performance.now();});
-    textureLoader.load(`${ASSET_BASE}/planet-clouds.png`,texture=>{
-      texture.wrapS=texture.wrapT=THREE.RepeatWrapping; texture.repeat.set(5,5);
-      [[1.012,.08],[1.04,.04],[1.075,.02]].forEach(([scale,opacity],index)=>{
-        const cloud=new THREE.Mesh(new THREE.SphereGeometry(PLANET_RADIUS*scale,64,64),new THREE.MeshStandardMaterial({map:texture,transparent:true,opacity,depthWrite:false,color:0xbdd6e8,blending:THREE.NormalBlending}));
-        cloud.rotation.y=index*2.1; cloud.userData.speed=[.025,.06,.04][index]; cloudGroup.add(cloud);
-      });
+      planetGroup.remove(fallbackPlanet,fallbackLand); planetGroup.add(earth);
+      fallbackPlanet.geometry.dispose(); fallbackPlanet.material.dispose(); fallbackLand.geometry.dispose(); fallbackLand.material.dispose(); previewTexture.dispose();
     });
 
     const renderPass=new RenderPass(scene,camera);
@@ -380,8 +386,7 @@
       const maxScroll=Math.max(1,document.documentElement.scrollHeight-innerHeight); const target=clamp(scrollY/maxScroll,0,1);
       curP+=(target-curP)*Math.min(1,dt*4.5); const k=Math.min(1,dt*3.2),side=clamp(innerWidth/1200,.5,1);
       curX+=(sample(STOPS_X,curP)*side-curX)*k; curY+=(sample(STOPS_Y,curP)-curY)*k; curS+=(sample(STOPS_S,curP)-curS)*k;
-      let entryY=0; if(planetReady&&!reduceMotion){const t=clamp((now-entryStart)/1900,0,1);entryY=-6.5*Math.pow(1-t,3);}
-      world.position.set(curX,curY+entryY,0); world.scale.setScalar(curS); if(!reduceMotion)spin+=dt*.03; planetGroup.rotation.y=2.07+spin+curP*Math.PI*1.6;
+      world.position.set(curX,curY,0); world.scale.setScalar(curS); if(!reduceMotion)spin+=dt*.03; planetGroup.rotation.y=2.07+spin+curP*Math.PI*1.6;
       if(!reduceMotion){cloudGroup.children.forEach(c=>c.rotation.y+=dt*c.userData.speed);starsPoints.material.uniforms.time.value+=dt;}
       composer.render();
     }
