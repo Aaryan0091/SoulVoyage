@@ -40,7 +40,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
 import { db, auth } from "@/lib/firebase";
 import { collection, addDoc, query, where, orderBy, onSnapshot, Timestamp, getDoc, doc, updateDoc, deleteDoc, setDoc, getDocs, limit, writeBatch } from "firebase/firestore";
-import { SERVER_DEFAULTS } from "@/utils/constants";
+import { SERVER_DEFAULTS, WEBSOCKET_CONFIG } from "@/utils/constants";
 import Picker from "emoji-picker-react";
 
 interface Friend {
@@ -233,7 +233,24 @@ const MainPage = () => {
   const currentProfileId = user?.uid || null; // Use Firebase Auth UID
   const customUserId = currentProfile?.userId || null; // Custom display ID for friend requests
   const wsRef = useRef<WebSocket | null>(null);
+  const wsAuthenticatedRef = useRef(false);
+  const wsReconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wsReconnectAttemptsRef = useRef(0);
+  const activeConversationIdRef = useRef<string | null>(null);
+  const subscribedConversationIdRef = useRef<string | null>(null);
   const unsubscribeRef = useRef<(() => void) | null>(null);
+
+  const activeConversationId = useMemo(() => {
+    if (!currentProfileId) return null;
+    if (showDirectMessages && selectedFriend) {
+      if (selectedFriend.id === "soul_bot") return `soul_${currentProfileId}`;
+      return `dm_${[currentProfileId, selectedFriend.id].sort().join("_")}`;
+    }
+    if (!showDirectMessages && selectedServer && selectedChannel) {
+      return `server_${selectedServer}_channel_${selectedChannel}`;
+    }
+    return null;
+  }, [currentProfileId, selectedChannel, selectedFriend, selectedServer, showDirectMessages]);
 
   const defaultServers: Server[] = [];
 
@@ -557,25 +574,54 @@ const MainPage = () => {
     }
   }, [selectedFriend, showDirectMessages]);
 
-  // Initialize WebSocket connection (for sending/receiving messages in real-time)
+  // Initialize the authenticated WebSocket connection used for real-time delivery.
   useEffect(() => {
-    // Only attempt WebSocket connection if explicitly enabled
-    if (!import.meta.env.VITE_WS_URL) {
-      return; // Skip WebSocket if not explicitly configured
-    }
+    if (!WEBSOCKET_CONFIG.url || !user) return;
 
-    try {
-      const wsUrl = import.meta.env.VITE_WS_URL;
-      wsRef.current = new WebSocket(wsUrl);
+    let disposed = false;
 
-      wsRef.current.onopen = () => {
-        // WebSocket connected
+    const connect = () => {
+      if (disposed) return;
+
+      const socket = new WebSocket(WEBSOCKET_CONFIG.url);
+      wsRef.current = socket;
+      wsAuthenticatedRef.current = false;
+
+      socket.onopen = async () => {
+        try {
+          const token = await user.getIdToken();
+          if (socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify({ type: "authenticate", token }));
+          }
+        } catch (error) {
+          console.error("Unable to authenticate the WebSocket connection:", error);
+          socket.close(4001, "Authentication failed");
+        }
       };
 
-      wsRef.current.onmessage = (event) => {
+      socket.onmessage = (event) => {
         try {
           const receivedMessage = JSON.parse(event.data);
-          
+
+          if (receivedMessage.type === "authenticated") {
+            wsAuthenticatedRef.current = true;
+            wsReconnectAttemptsRef.current = 0;
+            const conversationId = activeConversationIdRef.current;
+            if (conversationId) {
+              socket.send(JSON.stringify({ type: "subscribe", conversationId }));
+              subscribedConversationIdRef.current = conversationId;
+            }
+            return;
+          }
+
+          if (receivedMessage.type === "subscribed") return;
+          if (receivedMessage.type === "error") {
+            console.error("WebSocket server rejected an operation:", receivedMessage.message);
+            return;
+          }
+
+          if (!receivedMessage.id || !receivedMessage.conversationId) return;
+
           // Add the message to the current conversation if it matches
           setMessages((prevMessages) => {
             // Check if message already exists (avoid duplicates)
@@ -595,26 +641,60 @@ const MainPage = () => {
         }
       };
 
-      wsRef.current.onerror = (error) => {
+      socket.onerror = (error) => {
         console.error("❌ WebSocket error:", error);
       };
 
-      wsRef.current.onclose = () => {
-        // WebSocket disconnected
+      socket.onclose = () => {
+        wsAuthenticatedRef.current = false;
+        subscribedConversationIdRef.current = null;
+        if (disposed) return;
+
+        const attempt = wsReconnectAttemptsRef.current++;
+        const delay = Math.min(
+          WEBSOCKET_CONFIG.reconnectDelay * 2 ** attempt,
+          WEBSOCKET_CONFIG.maxReconnectDelay,
+        );
+        wsReconnectTimerRef.current = setTimeout(connect, delay);
       };
-    } catch (error) {
-      // WebSocket connection error
-    }
+    };
+
+    connect();
 
     return () => {
-      if (wsRef.current) {
-        wsRef.current.close();
-      }
+      disposed = true;
+      if (wsReconnectTimerRef.current) clearTimeout(wsReconnectTimerRef.current);
+      wsRef.current?.close(1000, "Page closed");
+      wsRef.current = null;
+      wsAuthenticatedRef.current = false;
+      subscribedConversationIdRef.current = null;
       if (unsubscribeRef.current) {
         unsubscribeRef.current();
       }
     };
-  }, []);
+  }, [user]);
+
+  // Keep the server subscription aligned with the conversation shown in the UI.
+  useEffect(() => {
+    const previousConversationId = activeConversationIdRef.current;
+    activeConversationIdRef.current = activeConversationId;
+
+    const socket = wsRef.current;
+    if (!socket || socket.readyState !== WebSocket.OPEN || !wsAuthenticatedRef.current) return;
+
+    if (previousConversationId && previousConversationId !== activeConversationId) {
+      socket.send(JSON.stringify({
+        type: "unsubscribe",
+        conversationId: previousConversationId,
+      }));
+      subscribedConversationIdRef.current = null;
+    }
+
+    if (activeConversationId && subscribedConversationIdRef.current !== activeConversationId) {
+      socket.send(JSON.stringify({ type: "subscribe", conversationId: activeConversationId }));
+      subscribedConversationIdRef.current = activeConversationId;
+    }
+  }, [activeConversationId]);
 
   // Helper function to load friend avatars in background with batch processing
   const loadFriendAvatars = async (friends: any[]) => {
@@ -1033,6 +1113,17 @@ const MainPage = () => {
             participants: showDirectMessages ? [currentProfileId, selectedFriend?.id] : null,
             createdAt: Date.now(),
           });
+        }
+
+        // The backend authorizes subscriptions against this Firestore document.
+        // Subscribe again after it is guaranteed to exist to avoid a first-open race.
+        if (
+          wsRef.current?.readyState === WebSocket.OPEN &&
+          wsAuthenticatedRef.current &&
+          activeConversationIdRef.current === conversationId
+        ) {
+          wsRef.current.send(JSON.stringify({ type: "subscribe", conversationId }));
+          subscribedConversationIdRef.current = conversationId;
         }
 
         // Set up the messages listener with limit for initial load

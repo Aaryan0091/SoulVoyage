@@ -1,5 +1,8 @@
 import React, { createContext, useContext, useReducer, useEffect, useRef } from 'react';
 import { VoiceParticipant, VoiceChannel, VoiceCallSettings, VoiceConnectionQuality } from '@/types/voice';
+import { onIdTokenChanged } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { WEBSOCKET_CONFIG } from '@/utils/constants';
 
 interface VoiceState {
   currentVoiceChannel: VoiceChannel | null;
@@ -141,38 +144,91 @@ export const useVoice = () => {
 export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, dispatch] = useReducer(voiceReducer, initialState);
   const wsRef = useRef<WebSocket | null>(null);
+  const wsAuthenticatedRef = useRef(false);
+  const stateRef = useRef(state);
   const peerConnectionsRef = useRef<Map<string, RTCPeerConnection>>(new Map());
   const localStreamRef = useRef<MediaStream | null>(null);
 
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
   // Initialize WebSocket connection
   useEffect(() => {
-    const connectWebSocket = () => {
-      try {
-        wsRef.current = new WebSocket('ws://localhost:8081');
+    if (!WEBSOCKET_CONFIG.url) return;
 
-        wsRef.current.onopen = () => {
-          console.log('Voice WebSocket connected');
+    let disposed = false;
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    let reconnectAttempts = 0;
+
+    const connectWebSocket = () => {
+      const firebaseUser = auth.currentUser;
+      if (disposed || !firebaseUser) return;
+
+      try {
+        const socket = new WebSocket(WEBSOCKET_CONFIG.url);
+        wsRef.current = socket;
+        wsAuthenticatedRef.current = false;
+
+        socket.onopen = async () => {
+          try {
+            const token = await firebaseUser.getIdToken();
+            if (socket.readyState === WebSocket.OPEN) {
+              socket.send(JSON.stringify({ type: 'authenticate', token }));
+            }
+          } catch (error) {
+            console.error('Failed to authenticate voice WebSocket:', error);
+            socket.close(4001, 'Authentication failed');
+          }
         };
 
-        wsRef.current.onmessage = async (event) => {
+        socket.onmessage = async (event) => {
           try {
             const message = JSON.parse(event.data);
+
+            if (message.type === 'authenticated') {
+              wsAuthenticatedRef.current = true;
+              reconnectAttempts = 0;
+              const currentState = stateRef.current;
+              if (currentState.currentVoiceChannel && currentState.localParticipant) {
+                socket.send(JSON.stringify({
+                  type: 'voice_channel_join',
+                  channelId: currentState.currentVoiceChannel.id,
+                  serverId: currentState.currentVoiceChannel.serverId,
+                  participant: currentState.localParticipant,
+                }));
+              }
+              return;
+            }
+
+            if (message.type === 'error') {
+              console.error('Voice WebSocket operation rejected:', message.message);
+              dispatch({ type: 'SET_ERROR', payload: message.message || 'Connection error' });
+              return;
+            }
+
             await handleSignalingMessage(message);
           } catch (error) {
             console.error('Error handling voice signaling message:', error);
           }
         };
 
-        wsRef.current.onerror = (error) => {
+        socket.onerror = (error) => {
           console.error('Voice WebSocket error:', error);
           dispatch({ type: 'SET_ERROR', payload: 'Connection error' });
         };
 
-        wsRef.current.onclose = () => {
+        socket.onclose = () => {
           console.log('Voice WebSocket disconnected');
+          wsAuthenticatedRef.current = false;
           dispatch({ type: 'SET_CONNECTED', payload: false });
-          // Attempt to reconnect after 3 seconds
-          setTimeout(connectWebSocket, 3000);
+          if (disposed || !auth.currentUser) return;
+
+          const delay = Math.min(
+            WEBSOCKET_CONFIG.reconnectDelay * 2 ** reconnectAttempts++,
+            WEBSOCKET_CONFIG.maxReconnectDelay,
+          );
+          reconnectTimer = setTimeout(connectWebSocket, delay);
         };
       } catch (error) {
         console.error('Failed to connect voice WebSocket:', error);
@@ -180,12 +236,26 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
     };
 
-    connectWebSocket();
+    const unsubscribeAuth = onIdTokenChanged(auth, (firebaseUser) => {
+      if (!firebaseUser) {
+        wsRef.current?.close(1000, 'Signed out');
+        wsRef.current = null;
+        wsAuthenticatedRef.current = false;
+        return;
+      }
+
+      if (!wsRef.current || wsRef.current.readyState === WebSocket.CLOSED) {
+        connectWebSocket();
+      }
+    });
 
     return () => {
-      if (wsRef.current) {
-        wsRef.current.close();
-      }
+      disposed = true;
+      unsubscribeAuth();
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      wsRef.current?.close(1000, 'Voice provider closed');
+      wsRef.current = null;
+      wsAuthenticatedRef.current = false;
       // Clean up all peer connections
       peerConnectionsRef.current.forEach(pc => pc.close());
       peerConnectionsRef.current.clear();
@@ -202,7 +272,7 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         break;
       case 'voice_participant_joined':
         dispatch({ type: 'ADD_PARTICIPANT', payload: message.participant });
-        if (message.participant.id !== state.localParticipant?.id) {
+        if (message.participant.id !== stateRef.current.localParticipant?.id) {
           await createPeerConnection(message.participant.id);
         }
         break;
@@ -248,7 +318,7 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
       // Handle ICE candidates
       pc.onicecandidate = (event) => {
-        if (event.candidate && wsRef.current) {
+        if (event.candidate && wsRef.current?.readyState === WebSocket.OPEN && wsAuthenticatedRef.current) {
           wsRef.current.send(JSON.stringify({
             type: 'voice_signal',
             to: participantId,
@@ -256,7 +326,7 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               type: 'ice-candidate',
               candidate: event.candidate,
             },
-            channelId: state.currentVoiceChannel?.id,
+            channelId: stateRef.current.currentVoiceChannel?.id,
           }));
         }
       };
@@ -265,7 +335,7 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
 
-      if (wsRef.current) {
+      if (wsRef.current?.readyState === WebSocket.OPEN && wsAuthenticatedRef.current) {
         wsRef.current.send(JSON.stringify({
           type: 'voice_signal',
           to: participantId,
@@ -273,7 +343,7 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             type: 'offer',
             offer: offer,
           },
-          channelId: state.currentVoiceChannel?.id,
+          channelId: stateRef.current.currentVoiceChannel?.id,
         }));
       }
     } catch (error) {
@@ -307,7 +377,7 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
 
-        if (wsRef.current) {
+        if (wsRef.current?.readyState === WebSocket.OPEN && wsAuthenticatedRef.current) {
           wsRef.current.send(JSON.stringify({
             type: 'voice_signal',
             to: from,
@@ -315,7 +385,7 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               type: 'answer',
               answer: answer,
             },
-            channelId: state.currentVoiceChannel?.id,
+            channelId: stateRef.current.currentVoiceChannel?.id,
           }));
         }
       } else if (signal.type === 'answer') {
@@ -334,6 +404,12 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         dispatch({ type: 'SET_CONNECTING', payload: true });
         dispatch({ type: 'SET_ERROR', payload: null });
 
+        const firebaseUser = auth.currentUser;
+        const socket = wsRef.current;
+        if (!firebaseUser || socket?.readyState !== WebSocket.OPEN || !wsAuthenticatedRef.current) {
+          throw new Error('The authenticated voice connection is not ready.');
+        }
+
         // Get user media
         const stream = await navigator.mediaDevices.getUserMedia({
           audio: {
@@ -348,7 +424,7 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
         // Create local participant
         const localParticipant: VoiceParticipant = {
-          id: `local_${Date.now()}`,
+          id: firebaseUser.uid,
           name: userName,
           avatar: userAvatar,
           isMuted: state.isMuted,
@@ -361,8 +437,8 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         dispatch({ type: 'SET_LOCAL_PARTICIPANT', payload: localParticipant });
 
         // Join voice channel via WebSocket
-        if (wsRef.current) {
-          wsRef.current.send(JSON.stringify({
+        if (socket.readyState === WebSocket.OPEN && wsAuthenticatedRef.current) {
+          socket.send(JSON.stringify({
             type: 'voice_channel_join',
             channelId,
             serverId,
@@ -407,7 +483,7 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         peerConnectionsRef.current.clear();
 
         // Leave voice channel via WebSocket
-        if (wsRef.current && state.currentVoiceChannel) {
+        if (wsRef.current?.readyState === WebSocket.OPEN && wsAuthenticatedRef.current && state.currentVoiceChannel) {
           wsRef.current.send(JSON.stringify({
             type: 'voice_channel_leave',
             channelId: state.currentVoiceChannel.id,
@@ -435,7 +511,7 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       dispatch({ type: 'SET_MUTED', payload: newMutedState });
 
       // Update local participant in channel
-      if (state.localParticipant && wsRef.current && state.currentVoiceChannel) {
+      if (state.localParticipant && wsRef.current?.readyState === WebSocket.OPEN && wsAuthenticatedRef.current && state.currentVoiceChannel) {
         wsRef.current.send(JSON.stringify({
           type: 'voice_participant_update',
           channelId: state.currentVoiceChannel.id,
@@ -457,7 +533,7 @@ export const VoiceProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       dispatch({ type: 'SET_DEAFENED', payload: newDeafenedState });
 
       // Update local participant in channel
-      if (state.localParticipant && wsRef.current && state.currentVoiceChannel) {
+      if (state.localParticipant && wsRef.current?.readyState === WebSocket.OPEN && wsAuthenticatedRef.current && state.currentVoiceChannel) {
         wsRef.current.send(JSON.stringify({
           type: 'voice_participant_update',
           channelId: state.currentVoiceChannel.id,

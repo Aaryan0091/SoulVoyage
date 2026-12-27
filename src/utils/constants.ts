@@ -9,9 +9,9 @@ export const APP_CONFIG = {
 } as const;
 
 export const WEBSOCKET_CONFIG = {
-  url: "ws://localhost:8081",
-  reconnectAttempts: 5,
+  url: import.meta.env.VITE_WS_URL || "",
   reconnectDelay: 3000,
+  maxReconnectDelay: 30000,
 } as const;
 
 export const STORAGE_KEYS = {

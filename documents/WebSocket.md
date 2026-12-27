@@ -225,7 +225,7 @@ if (connections.has(message.conversationId)) {
 
 ### Environment Variables
 ```bash
-VITE_WS_URL=ws://localhost:8081
+VITE_WS_URL=ws://localhost:8081/ws
 ```
 
 ### Console Logging
