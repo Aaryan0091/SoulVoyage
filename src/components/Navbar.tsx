@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Moon, Sun, Sparkles } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "next-themes";
 import { motion } from "framer-motion";
@@ -17,9 +17,9 @@ const Navbar = () => {
       <div className="w-full px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="flex h-20 items-center justify-between">
           <Link to="/" className="text-2xl font-bold flex items-center gap-2 group">
-            <Sparkles className="w-6 h-6 text-teal-500 group-hover:text-amber-500 transition-colors" />
+            <img src="/soulvoyage-icon.png" width={24} height={24} alt="" className="size-6 shrink-0" />
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-emerald-600">
-              soulVoyage
+              SoulVoyage
             </span>
           </Link>
 

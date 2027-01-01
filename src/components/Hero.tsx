@@ -68,7 +68,7 @@ const Hero = () => {
           className="text-xl md:text-2xl text-white/95 max-w-3xl mx-auto mb-8"
           variants={itemVariants}
         >
-          soulVoyage is the ultimate platform for solo travelers to connect, plan, and embark on unforgettable adventures together. Find your travel tribe today.
+          SoulVoyage is the ultimate platform for solo travelers to connect, plan, and embark on unforgettable adventures together. Find your travel tribe today.
         </motion.p>
         <motion.div variants={itemVariants}>
           <Link to="/login-auth">

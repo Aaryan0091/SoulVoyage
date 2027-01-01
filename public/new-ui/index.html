@@ -6,6 +6,8 @@
   <meta name="description" content="SoulVoyage connects solo travelers through shared trips, real conversations, and a global community.">
   <meta name="theme-color" content="#04060f">
   <title>SoulVoyage | Find your people out there</title>
+  <link rel="icon" href="/soulvoyage-icon.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/soulvoyage-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
@@ -62,8 +64,7 @@
     .hero { display:flex; min-height:100dvh; flex-direction:column; background:transparent; }
     .nav { display:flex; width:100%; max-width:var(--maxw); margin:0 auto; padding:22px 24px; align-items:center; justify-content:space-between; gap:24px; }
     .brand { display:inline-flex; align-items:center; gap:10px; font-size:18px; font-weight:800; letter-spacing:.04em; }
-    .brand-mark { display:grid; width:30px; height:30px; place-items:center; border:1px solid rgba(168,245,233,.34); border-radius:10px; color:var(--accent); background:rgba(168,245,233,.09); box-shadow:inset 0 1px 0 rgba(255,255,255,.1); }
-    .brand-mark svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .brand-mark { display:block; width:30px; height:30px; flex:none; }
     .nav-links { display:flex; align-items:center; gap:30px; color:var(--muted); font-size:14px; font-weight:600; }
     .nav-links a { transition:color .2s ease; }
     .nav-links a:hover { color:var(--ink); }
@@ -187,8 +188,8 @@
     <header class="hero">
       <nav class="nav" aria-label="Primary navigation">
         <a class="brand" href="#top" aria-label="SoulVoyage home">
-          <span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path d="M3 12h18M12 3c3 3.4 3 14.6 0 18M12 3c-3 3.4-3 14.6 0 18"/></svg></span>
-          soulVoyage
+          <img class="brand-mark" src="/soulvoyage-icon.png" width="30" height="30" alt="">
+          SoulVoyage
         </a>
         <div class="nav-links">
           <a href="#features">Why SoulVoyage</a>
@@ -267,7 +268,7 @@
         <div class="hero-actions" data-reveal style="--rd:300ms"><a class="btn btn-primary" href="/signup-auth">Join SoulVoyage <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a><a class="btn btn-outline" href="/">Return to old UI</a></div>
       </div>
       <footer class="footer">
-        <div class="footer-brand"><a class="brand" href="#top"><span class="brand-mark">S</span>soulVoyage</a><p>A social home for solo travelers who want freedom without isolation.</p></div>
+        <div class="footer-brand"><a class="brand" href="#top"><img class="brand-mark" src="/soulvoyage-icon.png" width="30" height="30" alt="">SoulVoyage</a><p>A social home for solo travelers who want freedom without isolation.</p></div>
         <div class="footer-cols">
           <div><h3>Explore</h3><a href="#features">Why SoulVoyage</a><a href="/explore">Journeys</a><a href="/friends">Friends</a></div>
           <div><h3>Account</h3><a href="/signup-auth">Create account</a><a href="/login-auth">Log in</a><a href="/forgot-password">Reset password</a></div>

@@ -54,7 +54,7 @@ const HowItWorks = () => {
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ duration: 0.6, delay: 0.1 }}
         >
-          Getting started with soulVoyage is easy
+          Getting started with SoulVoyage is easy
         </motion.p>
 
         <div ref={ref} className="grid md:grid-cols-3 gap-8 mt-12">

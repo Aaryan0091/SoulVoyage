@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Facebook, Instagram, Twitter, Sparkles } from "lucide-react";
+import { Facebook, Instagram, Twitter } from "lucide-react";
 
 const Footer = () => {
   return (
@@ -14,8 +14,8 @@ const Footer = () => {
         <div className="grid md:grid-cols-4 gap-12">
           <div className="space-y-4">
             <h3 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-emerald-600 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-amber-500" />
-              soulVoyage
+              <img src="/soulvoyage-icon.png" width={24} height={24} alt="" className="size-6 shrink-0" />
+              SoulVoyage
             </h3>
             <p className="text-muted-foreground/80 leading-relaxed max-w-xs">
               Connect with fellow solo travelers and embark on unforgettable adventures together. Finding your tribe has never been easier.
@@ -58,7 +58,7 @@ const Footer = () => {
         </div>
 
         <div className="mt-16 pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-muted-foreground/60 text-sm">
-          <p>&copy; {new Date().getFullYear()} soulVoyage. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} SoulVoyage. All rights reserved.</p>
           <p>Designed for the ambitious wanderer.</p>
         </div>
       </div>
